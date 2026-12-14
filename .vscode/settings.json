@@ -1,0 +1,6 @@
+{
+  "terminal.integrated.tabs.enabled": true,
+  "terminal.integrated.tabs.location": "right",
+  "terminal.integrated.tabs.hideCondition": "never",
+  "terminal.integrated.tabs.title": "${task}"
+}

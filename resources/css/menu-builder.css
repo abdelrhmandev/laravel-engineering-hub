@@ -1,0 +1,508 @@
+/*
+|--------------------------------------------------------------------------
+| MENU BUILDER
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder {
+    width: 100%;
+    position: relative;
+}
+
+/*
+|--------------------------------------------------------------------------
+| LIST
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#menu-builder .dd-list .dd-list {
+    margin-top: 8px;
+    margin-left: 32px;
+    width: calc(100% - 32px);
+    min-height: 6px;
+}
+
+#menu-builder .dd-list .dd-list:empty {
+    min-height: 12px;
+}
+
+/*
+|--------------------------------------------------------------------------
+| ITEM
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-item {
+    position: relative;
+    display: block;
+    width: 100%;
+
+    margin: 0 0 8px;
+    padding: 0;
+
+    list-style: none;
+}
+
+/*
+|--------------------------------------------------------------------------
+| ITEM ROW
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-item-row {
+    position: relative;
+
+    display: flex;
+    width: 100%;
+    min-height: 50px;
+
+    align-items: stretch;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.04);
+
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        background-color 0.15s ease,
+        transform 0.15s ease;
+}
+
+/*
+|--------------------------------------------------------------------------
+| HOVER
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-item-row:hover {
+    border-color: #d4d4d8;
+
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/*
+|--------------------------------------------------------------------------
+| DRAG HANDLE
+|--------------------------------------------------------------------------
+|
+| Only the drag handle gets custom icon/color styling.
+| Flux action buttons and tooltip icons are intentionally untouched.
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .drag-handle,
+#menu-builder .dd-handle {
+    flex: 0 0 38px;
+    width: 38px;
+    min-width: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: grab;
+
+    touch-action: none;
+    user-select: none;
+
+    color: #a1a1aa;
+
+    background: #fafafa;
+
+    border-right: 1px solid #e4e4e7;
+
+    transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+#menu-builder .drag-handle:hover,
+#menu-builder .dd-handle:hover {
+    color: #52525b;
+    background: #f4f4f5;
+}
+
+#menu-builder .drag-handle:active,
+#menu-builder .dd-handle:active {
+    cursor: grabbing;
+}
+
+/*
+|--------------------------------------------------------------------------
+| CONTENT BAR
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-content-bar {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    padding: 9px 12px;
+
+    background: #ffffff;
+
+    transition:
+        background-color 0.15s ease;
+}
+
+/*
+|--------------------------------------------------------------------------
+| TITLE AREA
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-content-bar > div:first-child {
+    min-width: 0;
+}
+
+/*
+|--------------------------------------------------------------------------
+| MENU ITEM TITLE
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder [data-menu-item-title] {
+    display: block;
+
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #18181b;
+}
+
+/*
+|--------------------------------------------------------------------------
+| SECONDARY TEXT
+|--------------------------------------------------------------------------
+|
+| Only target explicit text utility classes.
+| Do NOT target generic SVGs or buttons.
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-content-bar .text-xs,
+#menu-builder .dd-content-bar [class*="text-xs"] {
+    color: #71717a;
+}
+
+/*
+|--------------------------------------------------------------------------
+| CHILDREN
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-list .dd-list {
+    position: relative;
+}
+
+/*
+|--------------------------------------------------------------------------
+| CHILD CONNECTOR
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-list .dd-list::before {
+    content: "";
+
+    position: absolute;
+
+    left: -16px;
+    top: 0;
+    bottom: 8px;
+
+    width: 1px;
+
+    background: #e4e4e7;
+}
+
+/*
+|--------------------------------------------------------------------------
+| CHILD ITEM CONNECTOR
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-list .dd-list > .dd-item {
+    position: relative;
+}
+
+#menu-builder .dd-list .dd-list > .dd-item::before {
+    content: "";
+
+    position: absolute;
+
+    left: -16px;
+    top: 25px;
+
+    width: 16px;
+    height: 1px;
+
+    background: #e4e4e7;
+}
+
+/*
+|--------------------------------------------------------------------------
+| PLACEHOLDER
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-placeholder {
+    display: block;
+
+    min-height: 50px;
+    height: 50px;
+
+    margin-bottom: 8px;
+
+    box-sizing: border-box;
+
+    border: 2px dashed #a1a1aa;
+    border-radius: 8px;
+
+    background: #fafafa;
+
+    opacity: 0.9;
+}
+
+/*
+|--------------------------------------------------------------------------
+| DRAGGING
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-dragging {
+    opacity: 0.45;
+}
+
+#menu-builder .dd-is-dragging .dd-item-row {
+    cursor: grabbing;
+
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.12);
+
+    transform: scale(1.01);
+}
+
+#menu-builder .dd-is-dragging
+.dd-dragging
+.dd-edit-panel {
+    display: none !important;
+}
+
+/*
+|--------------------------------------------------------------------------
+| SNAP
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-snap {
+    transition:
+        transform 0.15s ease,
+        opacity 0.15s ease;
+}
+
+/*
+|--------------------------------------------------------------------------
+| DRAGGING CONTAINER
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder.dd-is-dragging
+.dd-item-row {
+    transition:
+        margin-left 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.15s ease;
+}
+
+/*
+|--------------------------------------------------------------------------
+| IMPORTANT
+|
+| Never indent the actual LI using data-depth.
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder .dd-item[data-depth="1"],
+#menu-builder .dd-item[data-depth="2"],
+#menu-builder .dd-item[data-depth="3"],
+#menu-builder .dd-item[data-depth="4"],
+#menu-builder .dd-item[data-depth="5"] {
+    margin-left: 0;
+}
+
+/*
+|--------------------------------------------------------------------------
+| EMPTY BUILDER
+|--------------------------------------------------------------------------
+*/
+
+#menu-builder:empty {
+    min-height: 120px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px dashed #d4d4d8;
+    border-radius: 10px;
+
+    background: #fafafa;
+}
+
+/*
+|--------------------------------------------------------------------------
+| DARK MODE
+|--------------------------------------------------------------------------
+*/
+
+.dark #menu-builder .dd-item-row {
+    background: #18181b;
+    border-color: #3f3f46;
+
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.dark #menu-builder .dd-item-row:hover {
+    border-color: #52525b;
+
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/*
+|--------------------------------------------------------------------------
+| DARK DRAG HANDLE
+|--------------------------------------------------------------------------
+*/
+
+.dark #menu-builder .drag-handle,
+.dark #menu-builder .dd-handle {
+    color: #71717a;
+
+    background: #18181b;
+
+    border-color: #3f3f46;
+}
+
+.dark #menu-builder .drag-handle:hover,
+.dark #menu-builder .dd-handle:hover {
+    color: #d4d4d8;
+
+    background: #27272a;
+}
+
+/*
+|--------------------------------------------------------------------------
+| DARK CONTENT
+|--------------------------------------------------------------------------
+*/
+
+.dark #menu-builder .dd-content-bar {
+    background: #18181b;
+}
+
+.dark #menu-builder [data-menu-item-title] {
+    color: #f4f4f5;
+}
+
+.dark #menu-builder .dd-content-bar .text-xs,
+.dark #menu-builder .dd-content-bar [class*="text-xs"] {
+    color: #a1a1aa;
+}
+
+/*
+|--------------------------------------------------------------------------
+| DARK CHILD CONNECTORS
+|--------------------------------------------------------------------------
+*/
+
+.dark #menu-builder .dd-list .dd-list::before,
+.dark #menu-builder .dd-list .dd-list > .dd-item::before {
+    background: #3f3f46;
+}
+
+/*
+|--------------------------------------------------------------------------
+| DARK PLACEHOLDER
+|--------------------------------------------------------------------------
+*/
+
+.dark #menu-builder .dd-placeholder {
+    border-color: #52525b;
+
+    background: #27272a;
+}
+
+/*
+|--------------------------------------------------------------------------
+| DARK EMPTY BUILDER
+|--------------------------------------------------------------------------
+*/
+
+.dark #menu-builder:empty {
+    border-color: #3f3f46;
+
+    background: #18181b;
+}
+
+/*
+|--------------------------------------------------------------------------
+| RESPONSIVE
+|--------------------------------------------------------------------------
+*/
+
+@media (max-width: 640px) {
+
+    #menu-builder .dd-list .dd-list {
+        margin-left: 20px;
+        width: calc(100% - 20px);
+    }
+
+    #menu-builder .dd-list .dd-list::before {
+        left: -10px;
+    }
+
+    #menu-builder .dd-list .dd-list > .dd-item::before {
+        left: -10px;
+        width: 10px;
+    }
+
+    #menu-builder .drag-handle,
+    #menu-builder .dd-handle {
+        flex-basis: 34px;
+        width: 34px;
+        min-width: 34px;
+    }
+
+    #menu-builder .dd-content-bar {
+        gap: 8px;
+        padding: 8px 10px;
+    }
+}
