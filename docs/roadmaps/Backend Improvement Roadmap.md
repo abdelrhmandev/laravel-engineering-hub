@@ -175,6 +175,8 @@ Focus: address measured bottlenecks and make background processing and failure b
 
 ## Working Notes
 
+- **Temporary sync test (2026-12-19):** This line was added through the GitHub connection to verify that roadmap updates are committed and visible on the repository.
+
 - Keep the roadmap incremental; complete the review before making broad structural changes.
 - Preserve existing project conventions unless there is a clear reason to change them.
 - Verify that a file is genuinely unused before removing it.
