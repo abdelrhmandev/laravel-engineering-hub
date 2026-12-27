@@ -31,7 +31,7 @@ class PermissionManager extends Component
 
     protected $basePath = 'Livewire/Admin/CMS';
 
-    public array $permittedActions = ['index'];
+    public array $permittedActions = ['index', 'sync'];
 
     /**
      * List folder names you want to skip entirely.
@@ -59,7 +59,10 @@ class PermissionManager extends Component
 
     public function loadExistingPermissions()
     {
-        $all = Permission::pluck('name')->toArray();
+        $all = Permission::query()
+            ->where('guard_name', 'admin')
+            ->pluck('name')
+            ->toArray();
         $this->permissions = $all;
 
         $grouped = [];
@@ -151,6 +154,8 @@ class PermissionManager extends Component
 
     public function syncAll()
     {
+        $this->authorizeAction('sync');
+
         $count = 0;
         $newPermissions = [];
 

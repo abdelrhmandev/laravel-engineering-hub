@@ -7,6 +7,7 @@ use App\Models\MenuItem;
 use App\Models\Page;
 use App\Services\MenuService;
 use Flux\Flux;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
@@ -32,6 +33,10 @@ class Index extends Component
     public $title = [];
 
     public $url = [];
+
+    public array $pendingMenuAdditionNotifications = [];
+
+    public bool $menuStructureUpdating = false;
 
     public $editingMenuId = null;
 
@@ -164,9 +169,6 @@ class Index extends Component
     public function updatedSelectedMenuId($value)
     {
         $this->cancelEdit();
-
-        $this->loadAvailablePages();
-        $this->dispatch('refresh-builder', menuId: $value);
     }
 
     /*
@@ -200,6 +202,38 @@ class Index extends Component
         }
 
         $this->availablePages = Page::with('translate')->get();
+    }
+
+    #[On('menu-structure-rendered')]
+    public function notifyMenuAdditionComplete(string $operationId): void
+    {
+        $message = $this->pendingMenuAdditionNotifications[$operationId] ?? null;
+
+        if (! $message) {
+            return;
+        }
+
+        unset($this->pendingMenuAdditionNotifications[$operationId]);
+        $this->menuStructureUpdating = $this->pendingMenuAdditionNotifications !== [];
+
+        Flux::toast(variant: 'success', heading: 'Success!', text: $message);
+    }
+
+    #[On('menu-structure-refresh-failed')]
+    public function notifyMenuAdditionRefreshFailed(string $operationId): void
+    {
+        if (! isset($this->pendingMenuAdditionNotifications[$operationId])) {
+            return;
+        }
+
+        unset($this->pendingMenuAdditionNotifications[$operationId]);
+        $this->menuStructureUpdating = $this->pendingMenuAdditionNotifications !== [];
+
+        Flux::toast(
+            variant: 'danger',
+            heading: 'Menu item added',
+            text: 'The menu structure could not refresh. Please select the menu again.',
+        );
     }
 
     /*
@@ -407,13 +441,13 @@ class Index extends Component
 
         $this->loadAvailablePages();
 
-        $this->dispatch('refresh-builder', menuId: $this->selectedMenuId);
+        $operationId = Str::uuid()->toString();
+        $this->pendingMenuAdditionNotifications[$operationId] = $newItems->count().' page(s) added to menu.';
+        $this->menuStructureUpdating = true;
 
-        $this->dispatch('refresh-index-sidebar');
+        $this->dispatch('refresh-builder', menuId: $this->selectedMenuId, operationId: $operationId);
 
         MenuService::forget($this->selectedMenuId);
-
-        Flux::toast(variant: 'success', heading: 'Success!', text: $newItems->count().' page(s) added to menu.');
     }
 
     /*
@@ -478,17 +512,12 @@ class Index extends Component
         |--------------------------------------------------------------------------
         */
 
-        $this->dispatch('refresh-builder', menuId: $this->selectedMenuId);
+        $operationId = Str::uuid()->toString();
+        $this->pendingMenuAdditionNotifications[$operationId] = 'Custom link added successfully.';
+        $this->menuStructureUpdating = true;
 
-        /*
-        |--------------------------------------------------------------------------
-        | Refresh Sidebar
-        |--------------------------------------------------------------------------
-        */
+        $this->dispatch('refresh-builder', menuId: $this->selectedMenuId, operationId: $operationId);
 
-        $this->dispatch('refresh-index-sidebar');
-
-        Flux::toast(variant: 'success', heading: 'Success!', text: 'Custom link added successfully.');
     }
 
     /*

@@ -14,7 +14,7 @@
 
     <div x-data="{ uploading: false, progress: 0 }" x-on:livewire-upload-start="uploading = true"
         x-on:livewire-upload-finish="uploading = false" x-on:livewire-upload-error="uploading = false"
-        x-on:livewire-upload-progress="progress = $event.detail.progress" class="flex items-center gap-6 relative">
+        x-on:livewire-upload-progress="progress = $event.detail.progress" class="relative flex min-w-0 flex-col items-start gap-3 xl:flex-row xl:items-center xl:gap-6">
 
 
         <div wire:key="preview-{{ $model }}-{{ $value instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile ? $value->hashName() : 'static' }}"
@@ -45,7 +45,7 @@
         </div>
 
         <!-- ✅ Input + Progress -->
-        <div class="flex flex-col gap-2 w-full">
+        <div class="flex min-w-0 w-full flex-col gap-2 xl:flex-1">
 
             <flux:input type="file" wire:model="{{ $model }}" :accept="$accept"
                 wire:loading.attr="disabled" wire:target="{{ $model }}" x-bind:disabled="uploading" />

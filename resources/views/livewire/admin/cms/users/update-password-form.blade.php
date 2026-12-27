@@ -68,12 +68,12 @@ new class extends Component {
             Password must be at least 8 characters.
         </flux:description>
 
-        <div class="flex items-center gap-3">
-            <flux:button type="button" wire:click="generatePassword" variant="ghost" size="sm" icon="key">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <flux:button type="button" wire:click="generatePassword" variant="ghost" size="sm" icon="key" class="w-full sm:w-auto">
                 {{ __('Generate Password') }}
             </flux:button>
 
-            <flux:button type="submit" variant="primary" size="sm" wire:target="updatePassword" icon="check">
+            <flux:button type="submit" variant="primary" size="sm" wire:target="updatePassword" icon="check" class="w-full sm:w-auto">
                 {{ __('Update Password') }}
 
 

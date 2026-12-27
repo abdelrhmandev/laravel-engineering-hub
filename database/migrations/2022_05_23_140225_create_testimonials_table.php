@@ -19,6 +19,7 @@ class CreateTestimonialsTable extends Migration
             $table->string('title');
             $table->string('position');
             $table->string('company');
+            $table->text('content');
             $table->string('locale');
             $table->foreignId('testimonial_id')->constrained()->cascadeOnDelete();
             $table->timestamp('created_at')->useCurrent()->nullable();

@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="w-full min-w-0 space-y-6">
 
 
 
@@ -11,7 +11,7 @@
     </div>
 
 
-    <flux:card>
+    <flux:card class="min-w-0">
 
 
         @if ($errors->any())
@@ -83,30 +83,58 @@
             </flux:field>
 
             {{-- Roles --}}
-            <flux:field class="mb-6">
-                <flux:label required>{{ __('Assign Roles') }} <span class="text-red-500 ms-1">*</span></flux:label>
 
-                <div class="flex flex-col gap-3 pt-2">
+            <flux:field class="mb-6">
+                <flux:label required>
+                    {{ __('Assign Roles') }}
+                    <span class="text-red-500 ms-1">*</span>
+                </flux:label>
+
+                @php
+                    $superAdminRoleId = $roles->firstWhere('name', 'super-admin')?->id;
+                @endphp
+
+                <div x-data="{
+                    selectedRoles: @entangle('selectedRoles').live,
+                    superAdminRoleId: @js($superAdminRoleId),
+                    get isSuperAdminSelected() {
+                        return this.selectedRoles.map(Number).includes(Number(this.superAdminRoleId));
+                    }
+                }" class="flex flex-col gap-3 pt-2">
                     @foreach ($roles as $role)
                         <div class="flex items-center gap-3" wire:key="role-{{ $role->id }}">
-                            <flux:checkbox wire:model.live="selectedRoles" value="{{ $role->id }}" />
+                            <flux:checkbox wire:model.live="selectedRoles" value="{{ $role->id }}"
+                                x-bind:disabled="isSuperAdminSelected && Number(superAdminRoleId) !== {{ $role->id }}" />
+
                             <span class="text-sm text-zinc-700 dark:text-zinc-300 capitalize">
                                 {{ str_replace('-', ' ', $role->name) }}
                             </span>
                         </div>
                     @endforeach
+
+                    <div x-cloak x-show="isSuperAdminSelected" x-transition
+                        class="flex items-start gap-2 rounded-md bg-blue-50 p-3 text-sm text-blue-700 dark:bg-blue-950/30 dark:text-blue-300">
+                        <flux:icon name="information-circle" class="mt-0.5 size-4 shrink-0" />
+
+                        <span>
+                            {{ __('Super Admin is an exclusive role and cannot be combined with other roles.') }}
+                        </span>
+                    </div>
                 </div>
 
                 <flux:error name="selectedRoles" />
             </flux:field>
 
+
             {{-- Footer --}}
-            <div class="flex justify-end gap-3 mt-6">
-                <flux:button href="{{ route('admin.' . $route . '.index') }}" variant="ghost" wire:navigate>
+            <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3">
+                <flux:button href="{{ route('admin.' . $route . '.index') }}" variant="ghost" wire:navigate
+                    class="w-full sm:w-auto">
                     {{ __('Cancel') }}
                 </flux:button>
 
-                <flux:button variant="primary" type="submit" wire:loading.attr="disabled" wire:target="save">
+                <flux:button variant="primary" type="submit" wire:loading.attr="disabled" wire:target="save"
+                    class="w-full sm:w-auto">
                     <span wire:loading.remove wire:target="save">{{ $Id ? __('Update') : __('Save') }}</span>
                     <span wire:loading wire:target="save">{{ __('Saving...') }}</span>
                 </flux:button>
@@ -121,7 +149,7 @@
                             $auth->id !== $Id;
                     @endphp
                     @if ($canDelete)
-                        <x-admin.delete-button :id="$Id" :permission="$permissionPrefix" />
+                        <x-admin.delete-button :id="$Id" :permission="$permissionPrefix" class="w-full sm:w-auto" />
                     @endif
                 @endif
             </div>

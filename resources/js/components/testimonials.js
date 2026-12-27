@@ -1,20 +1,20 @@
 import Sortable from 'sortablejs';
 
 function initTestimonialsSortable() {
-    document.querySelectorAll('[data-testimonials-sortable]').forEach((tbody) => {
-        if (tbody._testimonialSortable) {
+    document.querySelectorAll('[data-testimonials-sortable]').forEach((container) => {
+        if (container._testimonialSortable) {
             return;
         }
 
-        tbody._testimonialSortable = Sortable.create(tbody, {
+        container._testimonialSortable = Sortable.create(container, {
             animation: 150,
             handle: '.drag-handle',
 
             onEnd() {
-                const order = [...tbody.querySelectorAll('tr[data-id]')]
+                const order = [...container.querySelectorAll(':scope > [data-testimonial-sortable-item]')]
                     .map(row => row.dataset.id);
 
-                const wireId = tbody.closest('[wire\\:id]')?.getAttribute('wire:id');
+                const wireId = container.closest('[wire\\:id]')?.getAttribute('wire:id');
 
                 if (wireId) {
                     Livewire.find(wireId).reorder(order);

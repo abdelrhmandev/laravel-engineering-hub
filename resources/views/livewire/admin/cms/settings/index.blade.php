@@ -1,16 +1,16 @@
-<div class="space-y-6">
+<div class="w-full min-w-0 space-y-6">
 
     {{-- Header --}}
-    <div class="flex items-center justify-between">
-        <div>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
             <flux:heading size="xl">{{ __('Global Configurations') }}</flux:heading>
             <flux:subheading>{{ __('Manage global settings and multilingual content') }}</flux:subheading>
         </div>
 
 
-        <div class="flex items-center justify-between mb-6">
-            <div class="flex gap-2">
-                <flux:button wire:click="refreshCache" wire:loading.attr="disabled" variant="primary">
+        <div class="w-full sm:mb-6 sm:w-auto">
+            <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
+                <flux:button wire:click="refreshCache" wire:loading.attr="disabled" variant="primary" class="w-full justify-center sm:w-auto">
 
                     <span wire:loading.remove wire:target="refreshCache" class="flex items-center gap-2">
                         <flux:icon.arrow-path class="w-5 h-5" />
@@ -27,7 +27,7 @@
 
                 @if (auth('admin')->user()?->can('settings.create'))
                     <flux:modal.trigger name="add-setting">
-                        <flux:button variant="primary">
+                        <flux:button variant="primary" class="w-full justify-center sm:w-auto">
                             <flux:icon.plus class="w-5 h-5" />
                             {{ __('Add New Setting') }}
                         </flux:button>
@@ -52,11 +52,11 @@
         <form id="SaveSettings" wire:submit.prevent="save" enctype="multipart/form-data" class="space-y-6">
 
             {{-- Text & Textarea Settings --}}
-            <flux:card>
-                <div class="flex items-start gap-4 mb-6">
+            <flux:card class="min-w-0">
+                <div class="mb-6 flex min-w-0 items-start gap-3 sm:gap-4">
                     <flux:icon name="language" class="text-primary" />
 
-                    <div>
+                    <div class="min-w-0">
                         <flux:heading size="lg">
                             {{ __('Site Configurations') }}
                         </flux:heading>
@@ -90,13 +90,13 @@
             </flux:card>
 
             {{-- Branding & Media --}}
-            <flux:card class="mb-8">
+            <flux:card class="mb-8 min-w-0">
 
                 {{-- Header --}}
-                <div class="flex items-start gap-4 mb-6">
+                <div class="mb-6 flex min-w-0 items-start gap-3 sm:gap-4">
                     <flux:icon name="photo" class="text-primary" />
 
-                    <div>
+                    <div class="min-w-0">
                         <flux:heading size="lg">
                             {{ __('Branding & Media') }}
                         </flux:heading>
@@ -107,7 +107,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
 
 
 
@@ -186,10 +186,10 @@
 
 
             {{-- Contact & Location --}}
-            <flux:card class="mb-8">
-                <div class="flex items-start gap-4 mb-6">
+            <flux:card class="mb-8 min-w-0">
+                <div class="mb-6 flex min-w-0 items-start gap-3 sm:gap-4">
                     <flux:icon name="map-pin" class="text-primary" />
-                    <div>
+                    <div class="min-w-0">
                         <flux:heading size="lg">
                             {{ __('Contact & Location') }}
                         </flux:heading>
@@ -205,7 +205,7 @@
                             <flux:label>
                                 {{ $setting['label'] }}
                             </flux:label>
-                            <flux:input.group>
+                            <flux:input.group class="w-full min-w-0">
                                 <flux:input.group.prefix>
 
 
@@ -234,10 +234,10 @@
 
             {{-- Social Networks --}}
 
-            <flux:card class="mb-8">
-                <div class="flex items-start gap-4 mb-6">
+            <flux:card class="mb-8 min-w-0">
+                <div class="mb-6 flex min-w-0 items-start gap-3 sm:gap-4">
                     <flux:icon name="map-pin" class="text-primary" />
-                    <div>
+                    <div class="min-w-0">
                         <flux:heading size="lg">
                             {{ __('Social Networks') }}
                         </flux:heading>
@@ -272,7 +272,7 @@
                                     => '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
                             };
                         @endphp
-                        <flux:input.group>
+                        <flux:input.group class="w-full min-w-0">
                             <flux:input.group.prefix>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -289,11 +289,11 @@
 
             </flux:card>
 
-            <div class="flex items-center gap-3 mt-6">
-                <flux:button type="submit" variant="primary" wire:target="save">Save</flux:button>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <flux:button type="submit" variant="primary" wire:target="save" class="w-full sm:w-auto">Save</flux:button>
             </div>
         </form>
-        <flux:modal name="confirm-delete-image" class="min-w-[22rem]">
+        <flux:modal name="confirm-delete-image" class="w-[calc(100vw-2rem)] max-w-md">
             <div class="space-y-6">
                 <div>
                     <flux:heading size="lg">{{ __('Delete Image') }}</flux:heading>
@@ -301,11 +301,11 @@
                         {{ __('Are you sure you want to delete this image? This action cannot be undone.') }}
                     </flux:subheading>
                 </div>
-                <div class="flex gap-2 justify-end">
+                <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row sm:gap-3">
                     <flux:modal.close>
-                        <flux:button variant="ghost">{{ __('Cancel') }}</flux:button>
+                        <flux:button variant="ghost" class="w-full sm:w-auto">{{ __('Cancel') }}</flux:button>
                     </flux:modal.close>
-                    <flux:button wire:click="removeImage" variant="danger">
+                    <flux:button wire:click="removeImage" variant="danger" class="w-full sm:w-auto">
                         {{ __('Delete') }}
                     </flux:button>
                 </div>

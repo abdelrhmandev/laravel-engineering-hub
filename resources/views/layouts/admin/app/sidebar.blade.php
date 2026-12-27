@@ -8,6 +8,7 @@
 <body class="min-h-screen bg-white dark:bg-zinc-800">
     <flux:sidebar sticky collapsible="mobile"
         class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+
         <flux:sidebar.header>
             <x-admin.app-favicon :sidebar="true" href="{{ route('admin.dashboard') }}" wire:navigate />
             <flux:sidebar.collapse class="lg:hidden" />
@@ -15,18 +16,13 @@
 
         <flux:sidebar.nav>
             <flux:sidebar.group :heading="__('Administration')" class="grid">
-
-
                 @foreach (config('backendsidebar_menu') as $item)
                     @include('livewire.admin.partials.sidebar.menu-item', ['item' => $item])
                 @endforeach
-
             </flux:sidebar.group>
         </flux:sidebar.nav>
 
         <flux:spacer />
-
-
 
         <x-admin.desktop-user-menu class="hidden lg:block" :name="auth('admin')->user()->name" />
     </flux:sidebar>
@@ -76,47 +72,13 @@
         </flux:dropdown>
     </flux:header>
 
-    <div class="ml-2 px-6 mt-5">
-        <div class="flex items-center justify-between gap-4">
-
-            {{-- Breadcrumbs --}}
-            <livewire:admin.breadcrumbs />
-
-            {{-- Top Right Actions --}}
-            <div class="flex items-center gap-2">
-
-                {{-- Live Site --}}
-                <flux:button href="{{ url('/') }}" target="_blank" variant="subtle"
-                    icon="arrow-top-right-on-square">
-                    Live Site
-                </flux:button>
-
-                {{-- Theme Toggle --}}
-                <flux:button x-data x-on:click="$flux.appearance = $flux.appearance === 'dark' ? 'light' : 'dark'"
-                    variant="subtle" square title="Toggle theme">
-                    <flux:icon x-show="$flux.appearance === 'dark'" name="sun" class="size-5" />
-
-                    <flux:icon x-show="$flux.appearance !== 'dark'" name="moon" class="size-5" />
-                </flux:button>
-
-            </div>
-
-        </div>
-    </div>
     {{ $slot }}
-
-
-
     @persist('toast')
         <flux:toast.group>
             <flux:toast />
         </flux:toast.group>
     @endpersist
-
     @fluxScripts
-
-
-
 </body>
 
 </html>

@@ -1,10 +1,10 @@
 @if (auth('admin')->user()?->can('settings.create'))
-<flux:modal name="add-setting" class="max-w-lg">
+<flux:modal name="add-setting" class="w-[calc(100vw-2rem)] max-w-lg">
     <form wire:submit.prevent="addNewSetting" class="space-y-6">
 
         <!-- Header -->
-        <div class="flex items-center justify-between">
-            <div>
+        <div class="flex min-w-0 items-center justify-between">
+            <div class="min-w-0">
                 <h2 class="text-xl font-semibold">
                     Add New Configuration
                 </h2>
@@ -62,8 +62,8 @@
 
         <!-- Translate Toggle -->
         <flux:field>
-            <div class="flex items-center justify-between">
-                <div>
+            <div class="flex items-center justify-between gap-4">
+                <div class="min-w-0">
                     <flux:label>Translate</flux:label>
                     <flux:description>
                         Enable multi-language support
@@ -75,13 +75,13 @@
         </flux:field>
 
         <!-- Footer -->
-        <div class="flex justify-end gap-3 pt-4 border-t">
+        <div class="flex flex-col-reverse justify-end gap-2 border-t pt-4 sm:flex-row sm:gap-3">
 
-            <flux:button variant="ghost" x-on:click="$flux.modal('add-setting').close()">
+            <flux:button variant="ghost" x-on:click="$flux.modal('add-setting').close()" class="w-full sm:w-auto">
                 Cancel
             </flux:button>
 
-            <flux:button type="submit" variant="primary" wire:loading.attr="disabled" class="min-w-[140px]">
+            <flux:button type="submit" variant="primary" wire:loading.attr="disabled" class="w-full sm:min-w-[140px] sm:w-auto">
                 <span wire:loading.remove>
                     Create Setting
                 </span>

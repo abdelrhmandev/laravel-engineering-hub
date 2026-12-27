@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="w-full min-w-0 space-y-6">
 
 
 
@@ -11,7 +11,7 @@
     </div>
 
 
-    <flux:card>
+    <flux:card class="min-w-0">
 
     @if ($errors->any())
             <div wire:key="validation-toast-{{ md5(json_encode($errors->getMessages())) }}" x-data x-init="Flux.toast({
@@ -108,18 +108,18 @@
             </div>
 
             {{-- Footer --}}
-            <div class="flex justify-end gap-3 mt-6">
-                <flux:button href="{{ route('admin.' . $route . '.index') }}" variant="ghost" wire:navigate>
+            <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3">
+                <flux:button href="{{ route('admin.' . $route . '.index') }}" variant="ghost" wire:navigate class="w-full sm:w-auto">
                     {{ __('Cancel') }}
                 </flux:button>
 
-                <flux:button variant="primary" type="submit" wire:loading.attr="disabled" wire:target="save">
+                <flux:button variant="primary" type="submit" wire:loading.attr="disabled" wire:target="save" class="w-full sm:w-auto">
                     <span wire:loading.remove wire:target="save">{{ $Id ? __('Update') : __('Save') }}</span>
                     <span wire:loading wire:target="save">{{ __('Saving...') }}</span>
                 </flux:button>
 
                 @if ($Id)
-                    <x-admin.delete-button :id="$Id" :permission="$permissionPrefix" />
+                    <x-admin.delete-button :id="$Id" :permission="$permissionPrefix" class="w-full sm:w-auto" />
                 @endif
             </div>
 

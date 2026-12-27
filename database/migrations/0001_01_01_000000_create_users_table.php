@@ -18,8 +18,6 @@ return new class extends Migration
             $table->string('mobile')->nullable()->unique();
             $table->string('avatar')->nullable();
             $table->boolean('is_active')->default(1);
-            $table->boolean('is_admin')->default(1);
-            $table->enum('gender', ['male', 'female'])->default('male');
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();

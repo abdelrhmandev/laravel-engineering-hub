@@ -3,7 +3,7 @@
     {{-- =========================================================
         HEADER
     ========================================================== --}}
-    <div class="flex items-center justify-between gap-4 mb-6">
+    <div class="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
 
         <div>
             <flux:heading size="lg">
@@ -15,7 +15,7 @@
             </flux:text>
         </div>
 
-        <flux:button wire:click="$set('editingMenuId', 'new')" variant="primary" icon="plus">
+        <flux:button wire:click="$set('editingMenuId', 'new')" variant="primary" icon="plus" class="w-full sm:w-auto">
             Add New Menu
         </flux:button>
 
@@ -139,7 +139,7 @@
 
         <flux:card class="mb-6">
 
-            <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
 
                 {{-- SELECT --}}
                 <div class="flex-1">
@@ -185,18 +185,19 @@
 
                 {{-- MENU ACTIONS --}}
                 @if ($selectedMenuId)
-                    <div class="flex gap-2">
+                    <div class="flex items-center gap-3">
 
-                        <flux:button wire:click="editMenu({{ $selectedMenuId }})" icon="pencil" variant="ghost">
+                        <button type="button" wire:click="editMenu({{ $selectedMenuId }})"
+                            class="font-medium text-zinc-900 hover:underline dark:text-zinc-100">
                             Edit
-                        </flux:button>
+                        </button>
 
 
                         <flux:modal.trigger name="delete-menu">
 
-                            <flux:button icon="trash" variant="ghost" class="text-red-500 hover:text-red-600">
+                            <button type="button" class="font-medium text-red-600 hover:underline dark:text-red-400">
                                 Delete
-                            </flux:button>
+                            </button>
 
                         </flux:modal.trigger>
 
@@ -388,15 +389,26 @@
 
 
                                 <flux:button wire:click="addSelectedPagesToMenu" wire:loading.attr="disabled"
-                                    wire:target="addSelectedPagesToMenu" variant="filled" class="w-full mt-4">
+                                    wire:target="addSelectedPagesToMenu,addItem" variant="filled" class="w-full mt-4"
+                                    :disabled="$menuStructureUpdating">
 
-                                    <span wire:loading.remove wire:target="addSelectedPagesToMenu">
-                                        Add to Menu
-                                    </span>
+                                    @if ($menuStructureUpdating)
+                                        <span class="inline-flex items-center justify-center gap-2">
+                                            <span aria-hidden="true" class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"></span>
+                                            Updating menu structure...
+                                        </span>
+                                    @else
+                                        <span wire:loading.remove wire:target="addSelectedPagesToMenu">
+                                            Add to Menu
+                                        </span>
 
-                                    <span wire:loading wire:target="addSelectedPagesToMenu">
-                                        Adding...
-                                    </span>
+                                        <span wire:loading wire:target="addSelectedPagesToMenu">
+                                            <span class="inline-flex items-center justify-center gap-2">
+                                                <span aria-hidden="true" class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"></span>
+                                                Adding...
+                                            </span>
+                                        </span>
+                                    @endif
 
                                 </flux:button>
                             @else
@@ -485,15 +497,23 @@
 
 
                                 <flux:button type="submit" variant="primary" class="w-full"
-                                    wire:loading.attr="disabled" wire:target="addItem">
+                                    wire:loading.attr="disabled" wire:target="addSelectedPagesToMenu,addItem"
+                                    :disabled="$menuStructureUpdating">
 
-                                    <span wire:loading.remove wire:target="addItem">
-                                        Add to Menu
-                                    </span>
+                                    @if ($menuStructureUpdating)
+                                        <span class="inline-flex items-center justify-center gap-2">
+                                            <span aria-hidden="true" class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"></span>
+                                            Updating menu structure...
+                                        </span>
+                                    @else
+                                        <span wire:loading.remove wire:target="addItem">
+                                            Add to Menu
+                                        </span>
 
-                                    <span wire:loading wire:target="addItem">
-                                        Adding...
-                                    </span>
+                                        <span wire:loading wire:target="addItem">
+                                            Adding...
+                                        </span>
+                                    @endif
 
                                 </flux:button>
 
@@ -514,7 +534,7 @@
             ====================================================== --}}
             <div class="xl:col-span-2">
 
-                <flux:card>
+                <flux:card class="p-3 sm:p-4 lg:p-6">
 
                     <livewire:admin.cms.menus.builder :menuId="$selectedMenuId" :key="'builder-' . $selectedMenuId" />
 
@@ -707,8 +727,20 @@
 
             builder.innerHTML = html;
 
-            requestAnimationFrame(() => {
-                window.initMenuBuilder?.();
+            Promise.resolve(window.initMenuBuilder?.()).then(() => {
+                const operationId = event.detail?.operationId;
+
+                if (operationId) {
+                    window.Livewire?.dispatch('menu-structure-rendered', { operationId });
+                }
+            }).catch(error => {
+                const operationId = event.detail?.operationId;
+
+                if (operationId) {
+                    window.Livewire?.dispatch('menu-structure-refresh-failed', { operationId });
+                }
+
+                console.error('Menu structure initialization failed.', error);
             });
 
         });

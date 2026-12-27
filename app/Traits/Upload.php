@@ -2,6 +2,15 @@
 
 namespace App\Traits;
 
+
+
+
+
+
+
+
+
+
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;

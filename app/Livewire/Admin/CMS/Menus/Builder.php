@@ -42,7 +42,7 @@ class Builder extends Component
     }
 
     #[On('refresh-builder')]
-    public function updateMenuId($menuId): void
+    public function updateMenuId($menuId, ?string $operationId = null): void
     {
         $this->menuId = $menuId;
 
@@ -53,7 +53,7 @@ class Builder extends Component
 
         $html = MenuHelper::buildNestedHtml($this->items);
 
-        $this->dispatch('menu-tree-refresh', html: $html);
+        $this->dispatch('menu-tree-refresh', html: $html, operationId: $operationId);
     }
 
     protected function loadMenu(): void
@@ -84,9 +84,7 @@ class Builder extends Component
         $this->title = [];
         $this->url = [];
 
-        $items = MenuItem::where('menu_id', $this->menuId)->get();
-
-        foreach ($items as $item) {
+        foreach ($this->items as $item) {
             foreach (LaravelLocalization::getSupportedLocales() as $langCode => $langName) {
                 $this->title[$item->id][$langCode] = $item->title[$langCode] ?? '';
 
@@ -223,13 +221,15 @@ class Builder extends Component
         Flux::modal('confirm-delete-menu-item-'.$id)->show();
     }
 
-    public function deleteItem(): void
+    public function deleteItem(?int $itemId = null): void
     {
-        if (! $this->deletingMenuItemId) {
+        $itemId ??= $this->deletingMenuItemId;
+
+        if (! $itemId) {
             return;
         }
 
-        $itemId = $this->deletingMenuItemId;
+        $this->deletingMenuItemId = $itemId;
 
         $item = MenuItem::where('menu_id', $this->menuId)->find($itemId);
 

@@ -7,7 +7,47 @@ const REORDER_DELAY = 250;
 
 let reorderTimer = null;
 let initializedLists = new WeakSet();
-let reinitTimer = null;
+
+document.addEventListener('click', event => {
+    const confirmButton = event.target.closest(
+        '[data-menu-delete-confirm]'
+    );
+
+    if (!confirmButton) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (confirmButton.dataset.pending === 'true') {
+        return;
+    }
+
+    const builder = confirmButton.closest('#menu-builder');
+    const componentRoot = builder?.closest('[wire\\:id]');
+    const componentId = componentRoot?.getAttribute('wire:id');
+    const component = componentId && window.Livewire?.find(componentId);
+    const itemId = Number(confirmButton.dataset.menuDeleteConfirm);
+
+    if (!component || !Number.isInteger(itemId) || itemId < 1) {
+        return;
+    }
+
+    confirmButton.dataset.pending = 'true';
+    confirmButton.disabled = true;
+
+    component.$call('deleteItem', itemId)
+        .catch(error => {
+            console.error('Menu item deletion failed.', error);
+        })
+        .finally(() => {
+            if (confirmButton.isConnected) {
+                confirmButton.dataset.pending = 'false';
+                confirmButton.disabled = false;
+            }
+        });
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -359,9 +399,7 @@ function tryOutdentItem(item, originalEvent) {
 |--------------------------------------------------------------------------
 */
 
-function normalizeDepths() {
-    const root =
-        getRootList();
+function normalizeDepths(root = getRootList()) {
 
     if (!root) {
         return;
@@ -674,9 +712,7 @@ function createSortable(list) {
 |--------------------------------------------------------------------------
 */
 
-function initializeNestedLists() {
-    const root =
-        getRootList();
+function initializeNestedLists(root = getRootList()) {
 
     if (!root) {
         return;
@@ -713,44 +749,48 @@ export function initMenuBuilder() {
         getRootList();
 
     if (!root) {
-        return;
+        return Promise.resolve();
     }
 
-    requestAnimationFrame(() => {
+    return new Promise((resolve, reject) => requestAnimationFrame(() => {
+        try {
+            initializeNestedLists();
 
-        initializeNestedLists();
+            console.log(
+                '================================'
+            );
 
-        console.log(
-            '================================'
-        );
+            console.log(
+                'MENU BUILDER READY'
+            );
 
-        console.log(
-            'MENU BUILDER READY'
-        );
+            console.log(
+                'Root:',
+                root
+            );
 
-        console.log(
-            'Root:',
-            root
-        );
+            console.log(
+                'Sortable lists:',
+                root.querySelectorAll(
+                    'ol.dd-list'
+                ).length + 1
+            );
 
-        console.log(
-            'Sortable lists:',
-            root.querySelectorAll(
-                'ol.dd-list'
-            ).length + 1
-        );
+            console.log(
+                'Menu items:',
+                root.querySelectorAll(
+                    'li.dd-item'
+                ).length
+            );
 
-        console.log(
-            'Menu items:',
-            root.querySelectorAll(
-                'li.dd-item'
-            ).length
-        );
-
-        console.log(
-            '================================'
-        );
-    });
+            console.log(
+                '================================'
+            );
+            resolve();
+        } catch (error) {
+            reject(error);
+        }
+    }));
 }
 
 /*
@@ -774,63 +814,19 @@ window.initNestableMenu =
 |--------------------------------------------------------------------------
 */
 
-function scheduleReinit() {
-
-    clearTimeout(
-        reinitTimer
-    );
-
-    reinitTimer =
-        setTimeout(() => {
-
-            /*
-             * Livewire may have replaced
-             * the DOM completely.
-             *
-             * Old Sortable instances are
-             * attached to old DOM nodes,
-             * so the new lists simply get
-             * initialized.
-             */
-
-            initMenuBuilder();
-
-        }, 50);
-}
-
 document.addEventListener(
     'livewire:init',
     () => {
 
         initMenuBuilder();
 
-        if (
-            window.Livewire &&
-            typeof Livewire.hook ===
-                'function'
-        ) {
+        Livewire.hook('component.initialized', ({ component }) => {
+            const root = component.el.querySelector('#nestable');
 
-            Livewire.hook(
-                'morph.updated',
-                ({ el }) => {
-
-                    const root =
-                        getRootList();
-
-                    if (!root) {
-                        return;
-                    }
-
-                    if (
-                        el === root ||
-                        el.contains?.(root) ||
-                        root.contains?.(el)
-                    ) {
-                        scheduleReinit();
-                    }
-                }
-            );
-        }
+            if (root) {
+                initializeNestedLists(root);
+            }
+        });
     }
 );
 
@@ -890,79 +886,6 @@ document.addEventListener('click', (event) => {
         !isHidden
     );
 });
-/*
-|--------------------------------------------------------------------------
-| Livewire
-|--------------------------------------------------------------------------
-*/
-
-let livewireReinitTimer = null;
-
-function scheduleMenuReinit() {
-
-    clearTimeout(livewireReinitTimer);
-
-    livewireReinitTimer = setTimeout(() => {
-
-        const root = getRootList();
-
-        if (!root) {
-            return;
-        }
-
-        initializeNestedLists();
-
-    }, 50);
-}
-
-document.addEventListener(
-    'livewire:init',
-    () => {
-
-        initMenuBuilder();
-
-        Livewire.hook(
-            'morph.updated',
-            ({ el }) => {
-
-                const wrapper =
-                    document.querySelector(
-                        '#menu-builder'
-                    );
-
-                if (!wrapper) {
-                    return;
-                }
-
-                /*
-                 * Only reinitialize when the menu
-                 * itself was actually updated.
-                 */
-                if (
-                    el === wrapper ||
-                    wrapper.contains(el) ||
-                    el.contains?.(wrapper)
-                ) {
-                    scheduleMenuReinit();
-                }
-            }
-        );
-    }
-);
-
-document.addEventListener(
-    'livewire:initialized',
-    () => {
-        initMenuBuilder();
-    }
-);
-
-document.addEventListener(
-    'livewire:navigated',
-    () => {
-        initMenuBuilder();
-    }
-);
 
 /*
 |--------------------------------------------------------------------------

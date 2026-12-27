@@ -1,6 +1,12 @@
 {
-  "terminal.integrated.tabs.enabled": true,
-  "terminal.integrated.tabs.location": "right",
-  "terminal.integrated.tabs.hideCondition": "never",
-  "terminal.integrated.tabs.title": "${task}"
+    "window.commandCenter": false,
+    "window.title": "PERSONAL: abdelrhmandev | ${rootName}${separator}${activeEditorShort}${dirty}",
+    "workbench.colorCustomizations": {
+        "titleBar.activeBackground": "#1d4ed8",
+        "titleBar.activeForeground": "#ffffff",
+        "titleBar.inactiveBackground": "#1e3a8a",
+        "activityBar.background": "#1e3a8a",
+        "statusBar.background": "#1d4ed8",
+        "statusBar.foreground": "#ffffff"
+    }
 }

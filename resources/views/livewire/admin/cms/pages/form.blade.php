@@ -32,7 +32,7 @@
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
 
                 {{-- Main content --}}
-                <div class="space-y-6 lg:col-span-2">
+                <div class="min-w-0 space-y-6 lg:col-span-2">
 
                     {{-- Translatable fields --}}
                     <div

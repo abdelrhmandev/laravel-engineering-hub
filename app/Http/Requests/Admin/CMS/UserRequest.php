@@ -20,8 +20,37 @@ class UserRequest extends FormRequest
             'mobile' => ['nullable', 'string', Rule::unique('users', 'mobile')->ignore($Id)],
             'password' => [$Id ? 'nullable' : 'required', 'string', 'min:8'],
             'avatar' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,gif', 'max:2048'],
-            'selectedRoles' => ['array', 'required'],
-            'selectedRoles.*' => ['integer', 'exists:roles,id'],
+
+            'selectedRoles' => [
+                'required',
+                'array',
+                'min:1',
+                function ($attribute, $value, $fail) {
+                    $roles = \Spatie\Permission\Models\Role::query()
+                        ->whereIn('id', $value)
+                        ->where('guard_name', 'admin')
+                        ->get();
+
+                    if ($roles->count() !== count(array_unique($value))) {
+                        $fail('One or more selected roles are invalid for the admin guard.');
+                        return;
+                    }
+
+                    if (
+                        $roles->contains('name', 'super-admin') &&
+                        $roles->count() > 1
+                    ) {
+                        $fail('Super Admin cannot be combined with other roles.');
+                    }
+                },
+            ],
+            'selectedRoles.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:roles,id',
+            ],
+
         ];
     }
 

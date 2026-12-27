@@ -1,18 +1,18 @@
 {{-- resources/views/livewire/admin/cms/logs/index.blade.php --}}
-<div class="max-w-[1600px] mx-auto">
+<div class="mx-auto min-w-0 max-w-[1600px]">
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
-        <div>
+    <div class="mb-6 min-w-0">
+        <div class="min-w-0">
             <flux:heading size="xl">Activity Log Last {{ (int) (app('settings')['activity_log_retention_days'] ?? 365) }} Days</flux:heading>
             <flux:subheading>Monitor and analyze all system activities</flux:subheading>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-5 items-start">
+    <div class="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-4">
         {{-- Sidebar Filters --}}
-        <div class="lg:col-span-1">
+        <div class="min-w-0 xl:col-span-1">
             <div
-                class="bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700 p-5 lg:sticky lg:top-6">
+                class="min-w-0 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-800 xl:sticky xl:top-6">
                 <div class="flex items-center justify-between mb-5">
                     <flux:heading size="lg">Filters</flux:heading>
                     <button type="button" wire:click="$set('search', ''); $set('events', []); $set('user', '')"
@@ -34,7 +34,6 @@
                     </flux:label>
                     <div class="mt-3 space-y-2.5">
                         @foreach ([
-        'updated' => ['label' => 'Updated', 'dot' => 'bg-blue-500'],
         'created' => ['label' => 'Created', 'dot' => 'bg-emerald-500'],
         'deleted' => ['label' => 'Deleted', 'dot' => 'bg-red-500'],
     ] as $value => $meta)
@@ -82,9 +81,9 @@
         </div>
 
         {{-- Table --}}
-        <div class="lg:col-span-3">
+        <div class="min-w-0 xl:col-span-3">
             <div
-                class="bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden relative">
+                class="relative min-w-0 rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
 
                 <div wire:loading.flex wire:target="search, events, user"
                     class="absolute inset-0 bg-white/50 dark:bg-zinc-800/50 z-10 items-center justify-center">
@@ -96,8 +95,8 @@
                     <flux:subheading>{{ number_format($logs->total()) }} activities found</flux:subheading>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
+                <div class="hidden min-w-0 xl:block">
+                    <table class="w-full table-fixed text-sm">
                         <thead>
                             <tr class="text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">
                                 <th class="px-5 py-3">Event</th>
@@ -128,9 +127,9 @@
                                         </flux:badge>
 
                                     </td>
-                                    <td class="px-5 py-3.5 text-zinc-700 dark:text-zinc-200">{{ $log->description }}
+                                    <td class="break-words px-5 py-3.5 text-zinc-700 dark:text-zinc-200">{{ $log->description }}
                                     </td>
-                                    <td class="px-5 py-3.5 font-mono text-xs text-zinc-500">
+                                    <td class="break-all px-5 py-3.5 font-mono text-xs text-zinc-500">
                                         {{ class_basename($log->subject_type) }} #{{ $log->subject_id }}
                                     </td>
                                     <td class="px-5 py-3.5">
@@ -139,8 +138,7 @@
                                                 class="w-[26px] h-[26px] rounded-full bg-indigo-600 text-white text-[11px] font-medium flex items-center justify-center shrink-0">
                                                 {{ strtoupper(substr($name, 0, 1)) }}
                                             </div>
-                                            <span
-                                                class="text-zinc-700 dark:text-zinc-300 truncate">{{ $name }}</span>
+                                            <span class="min-w-0 flex-1 break-words text-zinc-700 dark:text-zinc-300">{{ $name }}</span>
                                         </div>
                                     </td>
                                     <td class="px-5 py-3.5 text-zinc-500 whitespace-nowrap">
@@ -150,8 +148,7 @@
                                     </td>
                                     <td class="px-5 py-3.5 text-right">
 
-                                        <flux:button wire:click="show({{ $log->id }})" variant="ghost"
-                                            size="sm" icon="eye">
+                                        <flux:button wire:click="show({{ $log->id }})" variant="ghost" size="sm">
                                             View
                                         </flux:button>
                                     </td>
@@ -167,6 +164,59 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                <div class="space-y-3 p-3 xl:hidden">
+                    @forelse ($logs as $log)
+                        @php
+                            $badgeColor = match ($log->event) {
+                                'created' => 'green',
+                                'updated' => 'blue',
+                                'deleted' => 'red',
+                                default => 'zinc',
+                            };
+                            $name = $log->causer->name ?? 'System';
+                        @endphp
+                        <flux:card wire:key="log-card-{{ $log->id }}" class="min-w-0 space-y-3">
+                            <div class="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-700">
+                                <flux:badge color="{{ $badgeColor }}" size="sm">{{ $log->event }}</flux:badge>
+                                <span class="text-end text-xs text-zinc-500">
+                                    {{ $log->created_at->format('d/m/Y') }} {{ $log->created_at->format('H:i:s') }}
+                                </span>
+                            </div>
+
+                            <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
+                                <span class="text-zinc-500 dark:text-zinc-400">Description</span>
+                                <span class="min-w-0 break-words text-end text-zinc-700 dark:text-zinc-200">
+                                    {{ $log->description }}
+                                </span>
+                            </div>
+
+                            <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
+                                <span class="text-zinc-500 dark:text-zinc-400">Subject</span>
+                                <span class="min-w-0 break-all text-end font-mono text-xs text-zinc-500">
+                                    {{ class_basename($log->subject_type) }} #{{ $log->subject_id }}
+                                </span>
+                            </div>
+
+                            <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
+                                <span class="text-zinc-500 dark:text-zinc-400">User</span>
+                                <span class="min-w-0 break-words text-end text-zinc-700 dark:text-zinc-300">
+                                    {{ $name }}
+                                </span>
+                            </div>
+
+                            <div class="flex justify-end border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                                <flux:button wire:click="show({{ $log->id }})" variant="ghost" size="sm">
+                                    View
+                                </flux:button>
+                            </div>
+                        </flux:card>
+                    @empty
+                        <flux:card class="py-12 text-center text-zinc-500">
+                            No activity found for the selected filters.
+                        </flux:card>
+                    @endforelse
                 </div>
 
                 <div class="px-5 py-4 border-t border-zinc-200 dark:border-zinc-700">
@@ -188,8 +238,8 @@
                 <flux:separator />
 
                 <div class="space-y-3 text-sm">
-                    <div class="flex justify-between">
-                        <span class="text-zinc-400">Event</span>
+                    <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                        <span class="shrink-0 text-zinc-400">Event</span>
 
                         @php
                             $badgeColor = match ($selectedLog->event) {
@@ -205,23 +255,23 @@
                             {{ $selectedLog->event }}
                         </flux:badge>
                     </div>
-                    <div class="flex justify-between gap-4">
+                    <div class="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
                         <span class="text-zinc-400 shrink-0">Description</span>
-                        <span class="text-zinc-900 dark:text-white text-right">{{ $selectedLog->description }}</span>
+                        <span class="min-w-0 break-words text-zinc-900 dark:text-white sm:text-right">{{ $selectedLog->description }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="text-zinc-400">Subject</span>
-                        <span class="font-mono text-xs">
+                    <div class="flex flex-col gap-1 sm:flex-row sm:justify-between">
+                        <span class="shrink-0 text-zinc-400">Subject</span>
+                        <span class="min-w-0 break-all font-mono text-xs sm:text-right">
                             {{ class_basename($selectedLog->subject_type) }} #{{ $selectedLog->subject_id }}
                         </span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="text-zinc-400">Causer</span>
-                        <span>{{ $selectedLog->causer->name ?? 'System' }}</span>
+                    <div class="flex flex-col gap-1 sm:flex-row sm:justify-between">
+                        <span class="shrink-0 text-zinc-400">Causer</span>
+                        <span class="min-w-0 break-words sm:text-right">{{ $selectedLog->causer->name ?? 'System' }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="text-zinc-400">Date</span>
-                        <span>{{ $selectedLog->created_at->format('d/m/Y H:i:s') }}</span>
+                    <div class="flex flex-col gap-1 sm:flex-row sm:justify-between">
+                        <span class="shrink-0 text-zinc-400">Date</span>
+                        <span class="min-w-0 break-words sm:text-right">{{ $selectedLog->created_at->format('d/m/Y H:i:s') }}</span>
                     </div>
                 </div>
 
@@ -231,7 +281,7 @@
                             Changes
                         </flux:label>
                         <pre
-                            class="mt-2 text-xs bg-zinc-50 dark:bg-zinc-900 rounded-xl p-4 overflow-x-auto text-zinc-700 dark:text-zinc-300 max-h-64">{{ json_encode($selectedLog->properties, JSON_PRETTY_PRINT) }}</pre>
+                            class="mt-2 max-h-64 max-w-full whitespace-pre-wrap break-all rounded-xl bg-zinc-50 p-4 text-xs text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">{{ json_encode($selectedLog->properties, JSON_PRETTY_PRINT) }}</pre>
                     </div>
                 @endif
 

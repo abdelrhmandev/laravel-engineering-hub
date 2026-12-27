@@ -47,7 +47,7 @@
 
                 </div>
 
-                <div class="dd-meta" x-data="{ open: false }"
+                <div class="dd-meta flex flex-wrap items-center gap-3" x-data="{ open: false }"
                     x-on:menu-item-updated.window="
             if ($event.detail.id === {{ $node->id }}) {
                 open = false
@@ -65,23 +65,22 @@
 
                     </span>
 
-                    <flux:modal.trigger name="{{ $modalName }}">
-                        <flux:tooltip content="Delete">
-                            <flux:button wire:click="confirmDelete({{ $node->id }})" size="sm" variant="ghost"
-                                icon="trash" class="text-red-500" />
-                        </flux:tooltip>
-                    </flux:modal.trigger>
+                    <div class="dd-actions flex items-center gap-3 text-sm">
+                        <flux:modal.trigger name="edit-menu-item-{{ $node->id }}" class="w-full max-w-xl"
+                            wire:key="edit-modal-{{ $node->id }}">
+                            <button type="button"
+                                class="font-medium text-zinc-900 hover:underline dark:text-zinc-100">
+                                {{ __('Edit') }}
+                            </button>
+                        </flux:modal.trigger>
 
-
-
-
-                    <flux:modal.trigger name="edit-menu-item-{{ $node->id }}" class="w-full max-w-xl"
-                        wire:key="edit-modal-{{ $node->id }}">
-                        <flux:tooltip content="{{ __('Edit') }}">
-                            <flux:button type="button" icon="pencil" variant="ghost" size="sm" inset
-                                class="me-2 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/10" />
-                        </flux:tooltip>
-                    </flux:modal.trigger>
+                        <flux:modal.trigger name="{{ $modalName }}">
+                            <button type="button"
+                                class="font-medium text-red-600 hover:underline dark:text-red-400">
+                                {{ __('Delete') }}
+                            </button>
+                        </flux:modal.trigger>
+                    </div>
 
                     @include('livewire.admin.partials.menu.menu-item-modal')
 
@@ -106,7 +105,7 @@
                         <flux:button variant="ghost">Cancel</flux:button>
                     </flux:modal.close>
 
-                    <flux:button wire:click="deleteItem" variant="danger">
+                    <flux:button type="button" variant="danger" data-menu-delete-confirm="{{ $node->id }}">
                         Delete
                     </flux:button>
                 </div>

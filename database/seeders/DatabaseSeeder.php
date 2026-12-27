@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call([AdminPermissionSeeder::class]);
+
         $this->call([ActivityLogSettingsSeeder::class]);
         $this->call([SettingDatabaseSeeder::class]);
         $this->call([PageDatabaseSeeder::class]);
@@ -43,7 +45,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $role = Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'admin']);
-        $permissions = Permission::pluck('name')->all();
+        $permissions = Permission::query()
+            ->where('guard_name', 'admin')
+            ->pluck('name')
+            ->all();
         $role->syncPermissions($permissions);
         $user->assignRole($role);
 

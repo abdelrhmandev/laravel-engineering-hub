@@ -1,4 +1,4 @@
-<flux:card>
+<flux:card class="min-w-0 p-0 lg:p-6">
 
     <div class="mb-6">
         <flux:heading size="lg">
@@ -33,3 +33,25 @@
     @endif
 
 </flux:card>
+
+@script
+    <script>
+        $wire.intercept('__dispatch', ({ action, onError, onFailure }) => {
+            const [eventName, eventParams] = action.params ?? [];
+            const operationId = eventName === 'refresh-builder'
+                ? eventParams?.operationId
+                : null;
+
+            if (!operationId) {
+                return;
+            }
+
+            const notifyRefreshFailure = () => {
+                window.Livewire?.dispatch('menu-structure-refresh-failed', { operationId });
+            };
+
+            onError(notifyRefreshFailure);
+            onFailure(notifyRefreshFailure);
+        });
+    </script>
+@endscript

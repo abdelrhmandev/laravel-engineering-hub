@@ -1,5 +1,5 @@
 <div class="space-y-6">
-    <div>
+    <div class="min-w-0">
         <flux:heading size="xl">{{ __('Activity Log Settings') }}</flux:heading>
         <flux:subheading>{{ __('Choose which modules generate activity logs.') }}</flux:subheading>
     </div>
@@ -32,15 +32,15 @@
                     @foreach ($orderedModules as $module)
                         <flux:card
                             wire:key="activity-log-model-{{ $module['model_class'] }}"
-                            class="h-full border border-zinc-200 bg-white transition-all duration-200 ease-in-out hover:border-primary-300 hover:shadow-sm has-[[data-checked]]:border-primary-400 has-[[data-checked]]:bg-primary-50 has-[[data-checked]]:shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-primary-600 dark:has-[[data-checked]]:border-primary-500 dark:has-[[data-checked]]:bg-primary-900/20"
+                            class="h-full min-w-0 border border-zinc-200 bg-white transition-all duration-200 ease-in-out hover:border-primary-300 hover:shadow-sm has-[[data-checked]]:border-primary-400 has-[[data-checked]]:bg-primary-50 has-[[data-checked]]:shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-primary-600 dark:has-[[data-checked]]:border-primary-500 dark:has-[[data-checked]]:bg-primary-900/20"
                         >
-                            <flux:field variant="inline" class="items-center gap-3">
+                            <flux:field variant="inline" class="min-w-0 items-center gap-3">
                                 <flux:checkbox
                                     wire:model="enabled.{{ $module['setting']->id }}"
                                     class="transition-colors duration-200"
                                 />
                                 <flux:label class="min-w-0 flex-1">
-                                    <span class="block text-sm font-normal">{{ class_basename($module['model_class']) }}</span>
+                                    <span class="block break-words text-sm font-normal">{{ class_basename($module['model_class']) }}</span>
                                 </flux:label>
                             </flux:field>
                         </flux:card>

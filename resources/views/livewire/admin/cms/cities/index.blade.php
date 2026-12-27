@@ -1,8 +1,8 @@
 <div class="space-y-6">
 
     {{-- Header --}}
-    <div class="flex items-center justify-between">
-        <div>
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="w-full min-w-0 lg:flex-1">
             <flux:heading size="xl">{{ ucfirst($module) }}</flux:heading>
             <flux:subheading>
                 {{ __('Manage system :module', ['module' => Str::lower($module)]) }} ({{ $row->total() }})
@@ -10,7 +10,7 @@
         </div>
         @if (auth('admin')->user()
                 ?->can($permissionPrefix . '.create'))
-            <flux:button href="{{ route('admin.' . $route . '.create') }}" wire:navigate variant="primary" icon="plus">
+            <flux:button href="{{ route('admin.' . $route . '.create') }}" wire:navigate variant="primary" icon="plus" class="w-full max-w-full lg:w-auto">
                 {{ __('Add New ' . ucfirst(\Str::singular($module))) }}
             </flux:button>
         @endif
@@ -22,13 +22,13 @@
 
 
 
-    <div class="flex gap-4">
-        <flux:field class="flex-1">
+    <div class="flex flex-wrap items-center gap-4">
+        <flux:field class="min-w-0 flex-1 max-xl:basis-full">
             <flux:input wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by title...') }}"
                 icon="magnifying-glass" clearable />
         </flux:field>
 
-        <flux:field>
+        <flux:field class="min-w-0 max-w-full max-xl:basis-full">
             <flux:select wire:model.live="countryFilter" title="{{ __('Filter by Country') }}"
                 placeholder="{{ __('Filter by Country') }}" clearable>
                 <flux:select.option value="">{{ __('All Countries') }}</flux:select.option>
@@ -38,6 +38,25 @@
 
             </flux:select>
         </flux:field>
+
+        <button type="button" wire:click="sort('updated_at')"
+            class="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
+            {{ __('Updated') }}
+            @if ($sortBy === 'updated_at')
+                <flux:icon name="{{ $sortDir === 'asc' ? 'chevron-up' : 'chevron-down' }}" class="size-4" />
+            @else
+                <flux:icon name="chevrons-up-down" class="size-4 opacity-40" />
+            @endif
+        </button>
+        <button type="button" wire:click="sort('created_at')"
+            class="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 xl:hidden">
+            {{ __('Created at') }}
+            @if ($sortBy === 'created_at')
+                <flux:icon name="{{ $sortDir === 'asc' ? 'chevron-up' : 'chevron-down' }}" class="size-4" />
+            @else
+                <flux:icon name="chevrons-up-down" class="size-4 opacity-40" />
+            @endif
+        </button>
 
 
     </div>
@@ -51,8 +70,9 @@
 
 
     {{-- Table --}}
-    <flux:card class="p-0 overflow-hidden" wire:loading.class="opacity-50 pointer-events-none">
-        <table class="w-full text-sm">
+    <div class="hidden min-w-0 xl:block" wire:loading.class="opacity-50 pointer-events-none">
+    <flux:card class="min-w-0 overflow-hidden p-0">
+        <table class="w-full table-fixed text-sm">
             <thead>
                 <tr class="border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800">
                     <th class="px-4 py-3 text-start font-medium text-zinc-500 dark:text-zinc-400">
@@ -93,24 +113,6 @@
                     </th>
 
 
-                    <th class="px-4 py-3 text-start">
-                        <button wire:click="sort('updated_at')"
-                            class="flex items-center gap-1 font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200">
-                            {{ __('Last Update') }}
-
-
-                            @if ($sortBy === 'updated_at')
-                                <flux:icon name="{{ $sortDir === 'asc' ? 'chevron-up' : 'chevron-down' }}"
-                                    class="size-4 text-primary-500" />
-                            @else
-                                <flux:icon name="chevrons-up-down" class="size-4 opacity-40" />
-                            @endif
-
-                        </button>
-                    </th>
-
-
-
                     <th class="px-4 py-3 text-end font-medium text-zinc-500 dark:text-zinc-400">{{ __('Actions') }}
                     </th>
                 </tr>
@@ -128,8 +130,8 @@
                 @forelse ($row as $city)
                     <tr wire:key="city-{{ $city->id }}" class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
 
-                        <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400">
-                            <div class="flex items-center gap-3">
+                        <td class="break-words px-4 py-3 text-zinc-500 dark:text-zinc-400">
+                            <div class="min-w-0 break-words">
                                 {{ $city->translate->title ?? '' }}
                             </div>
                         </td>
@@ -137,16 +139,16 @@
 
 
 
-                        <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400">
-                            <div class="flex items-center gap-3"> {{ $city->translate->slug ?? '' }}
+                        <td class="break-all px-4 py-3 text-zinc-500 dark:text-zinc-400">
+                            <div class="min-w-0 break-all"> {{ $city->translate->slug ?? '' }}
                             </div>
                         </td>
 
 
 
 
-                        <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400">
-                            <div class="flex items-center gap-3">
+                        <td class="break-words px-4 py-3 text-zinc-500 dark:text-zinc-400">
+                            <div class="min-w-0 break-words">
                                 {{ $city->country->title_en ?? '' }}
                             </div>
 
@@ -176,22 +178,7 @@
 
 
 
-                        <td class="px-4 py-3 text-zinc-400 text-xs">
 
-                            <div class="flex flex-col">
-                                <span class="font-medium text-zinc-800 dark:text-zinc-100">
-                                    @if ($city->updated_at)
-                                        {{ $city->updated_at->diffForHumans() }}
-                                    @endif
-                                </span>
-                                <span class="text-zinc-400 text-[11px]">
-                                    @if ($city->updated_at)
-                                        {{ $city->updated_at->format('d M, Y - h:i A') }}
-                                    @endif
-                                </span>
-                            </div>
-
-                        </td>
 
 
 
@@ -203,21 +190,17 @@
 
 
                         <td class="px-4 py-3">
-                            <div class="flex items-center justify-end gap-1">
+                            <div class="flex flex-wrap items-center justify-end gap-3">
 
 
                                 @if ($canEdit)
-                                    <flux:tooltip content="Edit">
-                                        <flux:button href="{{ route('admin.' . $route . '.edit', $city) }}"
-                                            wire:navigate size="sm" variant="ghost" icon="pencil" />
-                                    </flux:tooltip>
+                                    <a href="{{ route('admin.' . $route . '.edit', $city) }}" wire:navigate
+                                        class="font-medium text-zinc-700 hover:underline dark:text-zinc-300">{{ __('Edit') }}</a>
                                 @endif
 
                                 @if ($canDelete)
-                                    <flux:tooltip content="Delete">
-                                        <flux:button wire:click="confirmDelete({{ $city->id }})" size="sm"
-                                            variant="ghost" icon="trash" class="text-red-500" />
-                                    </flux:tooltip>
+                                    <button type="button" wire:click="confirmDelete({{ $city->id }})"
+                                        class="font-medium text-red-600 hover:underline dark:text-red-400">{{ __('Delete') }}</button>
                                 @endif
 
 
@@ -227,7 +210,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="py-12 text-center text-zinc-400">
+                        <td colspan="5" class="py-12 text-center text-zinc-400">
                             {{ $search ? __('No ' . $module . ' found.') : __('No ' . $module . ' yet.') }}
                         </td>
                     </tr>
@@ -235,6 +218,57 @@
             </tbody>
         </table>
     </flux:card>
+    </div>
+
+    <div class="space-y-3 xl:hidden" wire:loading.class="opacity-50 pointer-events-none">
+        @forelse ($row as $city)
+            <flux:card wire:key="city-card-{{ $city->id }}" class="min-w-0 space-y-3">
+                <div class="break-words border-b border-zinc-200 pb-3 font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-200">
+                    {{ $city->translate->title ?? '' }}
+                </div>
+
+                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
+                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Slug') }}</span>
+                    <span class="min-w-0 break-all text-end text-zinc-500 dark:text-zinc-400">
+                        {{ $city->translate->slug ?? '' }}
+                    </span>
+                </div>
+
+                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
+                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Country') }}</span>
+                    <span class="min-w-0 break-words text-end text-zinc-700 dark:text-zinc-200">
+                        {{ $city->country->title_en ?? '' }}
+                    </span>
+                </div>
+
+                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
+                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Created at') }}</span>
+                    <span class="min-w-0 break-words text-end text-zinc-500 dark:text-zinc-400">
+                        {{ $city->created_at->diffForHumans() }}<br>
+                        {{ $city->created_at->format('d M, Y - h:i A') }}
+                    </span>
+                </div>
+
+                @if ($canEdit || $canDelete)
+                    <div class="flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                        @if ($canEdit)
+                            <a href="{{ route('admin.' . $route . '.edit', $city) }}" wire:navigate
+                                class="font-medium text-zinc-700 hover:underline dark:text-zinc-300">{{ __('Edit') }}</a>
+                        @endif
+
+                        @if ($canDelete)
+                            <button type="button" wire:click="confirmDelete({{ $city->id }})"
+                                class="font-medium text-red-600 hover:underline dark:text-red-400">{{ __('Delete') }}</button>
+                        @endif
+                    </div>
+                @endif
+            </flux:card>
+        @empty
+            <flux:card class="py-12 text-center text-zinc-400">
+                {{ $search ? __('No ' . $module . ' found.') : __('No ' . $module . ' yet.') }}
+            </flux:card>
+        @endforelse
+    </div>
 
     {{-- Pagination --}}
     <div>{{ $row->links() }}</div>

@@ -1,0 +1,40 @@
+
+/* Quill Responsive Overrides */
+
+.ql-toolbar.ql-snow {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+}
+
+.ql-toolbar.ql-snow .ql-formats {
+    margin-right: 8px;
+    margin-left: 0;
+}
+
+.ql-container.ql-snow {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    box-sizing: border-box;
+}
+
+.ql-editor {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 120px;
+    height: auto;
+    overflow-wrap: anywhere;
+}
+
+.ql-editor img {
+    max-width: 100%;
+    height: auto;
+}
+
+.ql-editor pre {
+    max-width: 100%;
+    overflow-x: auto;
+}

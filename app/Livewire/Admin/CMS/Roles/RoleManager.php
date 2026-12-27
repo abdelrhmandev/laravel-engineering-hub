@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\CMS\Roles;
 use App\Traits\AuthorizesActions;
 use Flux\Flux;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -23,13 +24,13 @@ class RoleManager extends Component
 
     public $name;
 
-    public $selectedRoleId = null;
+    public ?int $selectedRoleId = null;
 
     public $selectedPermissions = [];
 
-    public $roleIdBeingDeleted = null;
+    public ?int $roleIdBeingDeleted = null;
 
-    public $roleNameBeingDeleted = null;
+    public ?string $roleNameBeingDeleted = null;
 
     use AuthorizesActions;
     use WithPagination;
@@ -38,30 +39,49 @@ class RoleManager extends Component
 
     private function getFinalPermissions(): array
     {
-        $permissions = collect($this->selectedPermissions);
+        $permissions = Permission::query()
+            ->where('guard_name', 'admin')
+            ->whereIn('name', $this->selectedPermissions)
+            ->pluck('name');
 
-        $autoIndexes = $permissions;
+        $indexPermissions = $permissions
+            ->reject(fn (string $permission): bool => str_ends_with($permission, '.index'))
+            ->map(fn (string $permission): string => Str::before($permission, '.').'.index');
 
         return Permission::query()
             ->where('guard_name', 'admin')
-            ->whereIn('name', $permissions->merge($autoIndexes)->unique()->values())
+            ->whereIn('name', $permissions->merge($indexPermissions)->unique()->values())
             ->pluck('name')
             ->toArray();
     }
 
-    protected function rules()
+    private function validationRules(?int $ignoreRoleId = null): array
     {
+        $uniqueRoleName = Rule::unique('roles', 'name')->where('guard_name', 'admin');
+
+        if ($ignoreRoleId !== null) {
+            $uniqueRoleName->ignore($ignoreRoleId);
+        }
+
         return [
-            // If editing, ignore the current ID in the unique check
-            'name' => ['required', 'min:3', 'unique:roles,name,'.$this->selectedRoleId],
-            'selectedPermissions' => 'required|array|min:1',
+            'name' => ['required', 'min:3', $uniqueRoleName],
+            'selectedPermissions' => ['required', 'array', 'min:1'],
+            'selectedPermissions.*' => [
+                'string',
+                Rule::exists('permissions', 'name')->where('guard_name', 'admin'),
+            ],
         ];
+    }
+
+    protected function rules(): array
+    {
+        return $this->validationRules($this->selectedRoleId);
     }
 
     /**
      * Custom Error Messages
      */
-    protected function messages()
+    protected function messages(): array
     {
         return [
             'name.required' => 'The Role title required.',
@@ -71,26 +91,30 @@ class RoleManager extends Component
         ];
     }
 
-    public function index()
+    public function index(): void
     {
 
         $this->authorizeAction('index');
         $this->loadData();
     }
 
-    public function mount()
+    public function mount(): void
     {
         $this->index();
     }
 
-    public function loadData()
+    private function loadData(): void
     {
-        $this->permissions = Permission::orderBy('name')->get();
+        $this->permissions = Permission::query()
+            ->where('guard_name', 'admin')
+            ->orderBy('name')
+            ->get();
     }
 
-    public function createRole()
+    public function createRole(): void
     {
-        $this->validate();
+        $this->authorizeAction('create');
+        $this->validate($this->validationRules());
         $role = Role::create([
             'name' => $this->name,
             'guard_name' => 'admin',
@@ -111,28 +135,33 @@ class RoleManager extends Component
         Flux::toast(variant: 'success', heading: 'Success!', text: 'Role created and permissions synced successfully.');
     }
 
-    public function editRole($id)
+    public function editRole(int $id): void
     {
         $this->authorizeAction('edit');
 
-        $role = Role::findOrFail($id);
+        $role = Role::query()->where('guard_name', 'admin')->findOrFail($id);
+
+        if ($role->name === 'super-admin') {
+            Flux::toast(variant: 'danger', heading: 'Action Denied', text: 'The Super Admin role cannot be updated.');
+
+            return;
+        }
+
         $this->selectedRoleId = $role->id;
         $this->name = $role->name;
 
-        $allSaved = $role->permissions->pluck('name');
-        $nonIndexPermissions = $allSaved->filter(fn ($p) => ! str_ends_with($p, '.index'));
-        $modulesWithRealPerms = $nonIndexPermissions->map(fn ($p) => explode('.', $p)[0])->unique();
-        $indexes = $allSaved->filter(fn ($p) => str_ends_with($p, '.index'))->filter(fn ($p) => ! $modulesWithRealPerms->contains(explode('.', $p)[0]));
-
-        // $this->selectedPermissions = $nonIndexPermissions->merge($indexes)->values()->toArray();
-
-        $this->selectedPermissions = $allSaved->values()->toArray();
-
+        $this->selectedPermissions = $role->permissions
+            ->where('guard_name', 'admin')
+            ->pluck('name')
+            ->values()
+            ->toArray();
     }
 
-    public function selectModulePermissions($module)
+    public function selectModulePermissions(string $module): void
     {
-        $modulePermissionNames = Permission::where('name', 'like', $module.'%')
+        $modulePermissionNames = Permission::query()
+            ->where('guard_name', 'admin')
+            ->where('name', 'like', $module.'.%')
             ->pluck('name')
             ->toArray();
 
@@ -145,25 +174,47 @@ class RoleManager extends Component
         }
     }
 
-    public function confirmDelete($id)
+    public function confirmDelete(int $id): void
     {
-        $role = Role::findOrFail($id);
-        $this->roleIdBeingDeleted = $id;
+        $this->authorizeAction('delete');
+
+        $role = Role::query()->where('guard_name', 'admin')->findOrFail($id);
+
+        if ($role->name === 'super-admin') {
+            Flux::toast(variant: 'danger', heading: 'Action Denied', text: 'The Super Admin role cannot be deleted.');
+
+            return;
+        }
+
+        $this->roleIdBeingDeleted = $role->id;
         $this->roleNameBeingDeleted = Str::title(str_replace('-', ' ', $role->name));
 
         Flux::modal('confirm-delete-role')->show();
     }
 
-    public function deleteRoleConfirmed($id)
+    public function deleteRoleConfirmed(int $id): void
     {
-        $role = Role::find($id);
+        $this->authorizeAction('delete');
+
+        if ($this->roleIdBeingDeleted !== $id) {
+            Flux::modal('confirm-delete-role')->close();
+            $this->reset(['roleIdBeingDeleted', 'roleNameBeingDeleted']);
+
+            return;
+        }
+
+        $role = Role::query()->where('guard_name', 'admin')->find($id);
 
         if (! $role) {
+            Flux::modal('confirm-delete-role')->close();
+            $this->reset(['roleIdBeingDeleted', 'roleNameBeingDeleted']);
+
             return;
         }
 
         if ($role->users()->count() > 0) {
             Flux::modal('confirm-delete-role')->close();
+            $this->reset(['roleIdBeingDeleted', 'roleNameBeingDeleted']);
             Flux::toast(variant: 'danger', heading: 'Action Denied', text: 'Cannot delete '.$role->name.'. Users are still assigned.');
 
             return;
@@ -171,6 +222,8 @@ class RoleManager extends Component
 
         if ($role->name === 'super-admin') {
             Flux::modal('confirm-delete-role')->close();
+            $this->reset(['roleIdBeingDeleted', 'roleNameBeingDeleted']);
+            Flux::toast(variant: 'danger', heading: 'Action Denied', text: 'The Super Admin role cannot be deleted.');
 
             return;
         }
@@ -191,22 +244,23 @@ class RoleManager extends Component
         }
 
         Flux::modal('confirm-delete-role')->close();
+        $this->reset(['roleIdBeingDeleted', 'roleNameBeingDeleted']);
         Flux::toast(variant: 'success', heading: 'Deleted!', text: 'Role deleted successfully.');
 
+        $this->resetPage();
         $this->loadData();
     }
 
-    public function updateRole()
+    public function updateRole(): void
     {
-        $this->validate([
-            'name' => 'required|min:3|unique:roles,name,'.$this->selectedRoleId,
-            'selectedPermissions' => 'required|array|min:1',
-        ]);
+        $this->authorizeAction('edit');
 
-        $role = Role::findOrFail($this->selectedRoleId);
+        $this->validate($this->validationRules($this->selectedRoleId));
 
-        if ($role->name === 'super-admin' && $this->name !== 'super-admin') {
-            Flux::toast(variant: 'danger', heading: 'Error!', text: 'You cannot rename the Super Admin role.');
+        $role = Role::query()->where('guard_name', 'admin')->findOrFail($this->selectedRoleId);
+
+        if ($role->name === 'super-admin') {
+            Flux::toast(variant: 'danger', heading: 'Action Denied', text: 'The Super Admin role cannot be updated.');
 
             return;
         }
@@ -216,7 +270,7 @@ class RoleManager extends Component
         // Sync using the helper to include hidden indexes
         $role->syncPermissions($this->getFinalPermissions());
 
-        Flux::toast(variant: 'success', heading: 'Success!', text: 'Role and Permssions Updated successfully.');
+        Flux::toast(variant: 'success', heading: 'Success!', text: 'Role and permissions updated successfully.');
 
         activity()->performedOn($role)
             ->causedBy(auth('admin')->user())
@@ -231,7 +285,7 @@ class RoleManager extends Component
         $this->loadData();
     }
 
-    public function resetForm()
+    public function resetForm(): void
     {
         $this->reset(['name', 'selectedRoleId', 'selectedPermissions']);
         $this->resetErrorBag(); // Optional: clears validation messages
@@ -240,7 +294,7 @@ class RoleManager extends Component
     public function render()
     {
         return view('livewire.admin.cms.roles.role-manager', [
-            'roles' => Role::where('guard_name', 'admin')->orderBy('name', 'asc')->paginate(5),
+            'roles' => Role::query()->where('guard_name', 'admin')->orderBy('name')->paginate(5),
         ]);
     }
 }

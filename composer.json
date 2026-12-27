@@ -10,7 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "intervention/image": "^4.1",
+        "intervention/image": "~4.1",
         "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.37.2",
         "laravel/framework": "^13.7",
@@ -21,7 +21,6 @@
         "mcamara/laravel-localization": "^2.4",
         "mews/purifier": "^3.4",
         "opcodesio/log-viewer": "^3.24",
-        "openspout/openspout": "~5.3.0",
         "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-permission": "^8.0",
         "spatie/laravel-sitemap": "^8.0"

@@ -18,7 +18,7 @@ use Spatie\Permission\Models\Role;
 #[Layout('layouts.admin.app')]
 class UserForm extends Component
 {
-    use AuthorizesActions, Upload , WithFileUploads;
+    use AuthorizesActions, Upload, WithFileUploads;
 
     public array $permittedActions = ['create', 'edit'];
 
@@ -76,13 +76,15 @@ class UserForm extends Component
         $randomPassword = Str::random(12);
 
         $this->password = $randomPassword;
-        Flux::toast(variant: 'success', heading: 'Success!', text: 'Password Generated : '.$randomPassword);
+        Flux::toast(variant: 'success', heading: 'Success!', text: 'Password Generated : ' . $randomPassword);
     }
 
     // //////////////////
 
     public function save(UserService $service)
     {
+
+        $this->authorizeAction($this->Id ? 'edit' : 'create');
         $this->validate();
 
         $avatarPath = $service->save(
@@ -110,15 +112,14 @@ class UserForm extends Component
             $this->reset(['name', 'email', 'password', 'mobile', 'avatar', 'is_active', 'selectedRoles']);
         }
 
-        Flux::toast(variant: 'success', heading: 'Success!', text: $this->Id ? ucfirst(Str::singular($this->module)).' updated successfully' : ucfirst(Str::singular($this->module)).' created successfully');
+        Flux::toast(variant: 'success', heading: 'Success!', text: $this->Id ? ucfirst(Str::singular($this->module)) . ' updated successfully' : ucfirst(Str::singular($this->module)) . ' created successfully');
 
         $this->redirect(
             $this->Id
-                ? route('admin.'.$this->route.'.edit', $this->Id)
-                : route('admin.'.$this->route.'.index'),
+                ? route('admin.' . $this->route . '.edit', $this->Id)
+                : route('admin.' . $this->route . '.index'),
             navigate: true
         );
-
     }
 
     // ////////
@@ -187,9 +188,9 @@ class UserForm extends Component
 
         Cache::forget('admin_dashboard_data');
 
-        Flux::toast(variant: 'success', heading: 'Success!', text: ucfirst(Str::singular($this->module)).' deleted successfully.');
+        Flux::toast(variant: 'success', heading: 'Success!', text: ucfirst(Str::singular($this->module)) . ' deleted successfully.');
         Flux::modal('confirm-delete')->close();
-        $this->redirect(route('admin.'.$this->route.'.index'), navigate: true);
+        $this->redirect(route('admin.' . $this->route . '.index'), navigate: true);
 
         $this->deletingId = null;
     }

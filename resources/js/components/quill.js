@@ -1,6 +1,6 @@
 import Quill from 'quill';
 import 'quill/dist/quill.snow.css';
-
+import '../../css/components/quill.css';
 const DEFAULT_TOOLBAR = [
     [{ header: [1, 2, 3, false] }],
     ['bold', 'italic', 'underline', 'strike'],
@@ -82,6 +82,8 @@ function registerQuillField() {
 
                     // ---- Code view ----
                     const toolbar = quill.getModule('toolbar').container;
+                    toolbar.classList.add('max-w-full');
+                    quill.root.classList.add('min-w-0', 'max-w-full');
 
                     const group = document.createElement('span');
                     group.className = 'ql-formats';
