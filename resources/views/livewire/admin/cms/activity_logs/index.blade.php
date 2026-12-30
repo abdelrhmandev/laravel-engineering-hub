@@ -95,16 +95,16 @@
                     <flux:subheading>{{ number_format($logs->total()) }} activities found</flux:subheading>
                 </div>
 
-                <div class="hidden min-w-0 xl:block">
-                    <table class="w-full table-fixed text-sm">
+                <div class="min-w-0 overflow-x-auto">
+                    <table class="w-full min-w-[64rem] table-fixed text-sm">
                         <thead>
-                            <tr class="text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">
+                            <tr class="border-b border-zinc-200 bg-zinc-50 text-left text-xs font-medium text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
                                 <th class="px-5 py-3">Event</th>
                                 <th class="px-5 py-3">Description</th>
                                 <th class="px-5 py-3">Subject</th>
                                 <th class="px-5 py-3">User</th>
                                 <th class="px-5 py-3">Date</th>
-                                <th class="px-5 py-3 text-right">Actions</th>
+                                <th class="w-24 whitespace-nowrap px-5 py-3 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700">
@@ -146,7 +146,7 @@
                                         <div class="text-[11px] text-zinc-400">{{ $log->created_at->format('H:i:s') }}
                                         </div>
                                     </td>
-                                    <td class="px-5 py-3.5 text-right">
+                                    <td class="whitespace-nowrap px-5 py-3.5 text-right">
 
                                         <flux:button wire:click="show({{ $log->id }})" variant="ghost" size="sm">
                                             View
@@ -166,58 +166,6 @@
                     </table>
                 </div>
 
-                <div class="space-y-3 p-3 xl:hidden">
-                    @forelse ($logs as $log)
-                        @php
-                            $badgeColor = match ($log->event) {
-                                'created' => 'green',
-                                'updated' => 'blue',
-                                'deleted' => 'red',
-                                default => 'zinc',
-                            };
-                            $name = $log->causer->name ?? 'System';
-                        @endphp
-                        <flux:card wire:key="log-card-{{ $log->id }}" class="min-w-0 space-y-3">
-                            <div class="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-700">
-                                <flux:badge color="{{ $badgeColor }}" size="sm">{{ $log->event }}</flux:badge>
-                                <span class="text-end text-xs text-zinc-500">
-                                    {{ $log->created_at->format('d/m/Y') }} {{ $log->created_at->format('H:i:s') }}
-                                </span>
-                            </div>
-
-                            <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                                <span class="text-zinc-500 dark:text-zinc-400">Description</span>
-                                <span class="min-w-0 break-words text-end text-zinc-700 dark:text-zinc-200">
-                                    {{ $log->description }}
-                                </span>
-                            </div>
-
-                            <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                                <span class="text-zinc-500 dark:text-zinc-400">Subject</span>
-                                <span class="min-w-0 break-all text-end font-mono text-xs text-zinc-500">
-                                    {{ class_basename($log->subject_type) }} #{{ $log->subject_id }}
-                                </span>
-                            </div>
-
-                            <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                                <span class="text-zinc-500 dark:text-zinc-400">User</span>
-                                <span class="min-w-0 break-words text-end text-zinc-700 dark:text-zinc-300">
-                                    {{ $name }}
-                                </span>
-                            </div>
-
-                            <div class="flex justify-end border-t border-zinc-200 pt-3 dark:border-zinc-700">
-                                <flux:button wire:click="show({{ $log->id }})" variant="ghost" size="sm">
-                                    View
-                                </flux:button>
-                            </div>
-                        </flux:card>
-                    @empty
-                        <flux:card class="py-12 text-center text-zinc-500">
-                            No activity found for the selected filters.
-                        </flux:card>
-                    @endforelse
-                </div>
 
                 <div class="px-5 py-4 border-t border-zinc-200 dark:border-zinc-700">
                     {{ $logs->links() }}

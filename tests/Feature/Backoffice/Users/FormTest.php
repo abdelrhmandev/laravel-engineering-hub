@@ -94,6 +94,17 @@ it('updates an existing user with valid data', function () {
     ]);
 });
 
+it('prevents an admin from deleting their own account from the edit form', function () {
+    $admin = actingAsAdmin(['users.edit', 'users.delete']);
+
+    Livewire::test(UserForm::class, ['user' => $admin])
+        ->call('confirmDelete', $admin->id)
+        ->call('delete')
+        ->assertHasNoErrors();
+
+    $this->assertModelExists($admin);
+});
+
 it('generates a password', function () {
     actingAsAdmin(['users.create']);
 

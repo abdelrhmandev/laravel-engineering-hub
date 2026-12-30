@@ -1,6 +1,6 @@
 <div class="space-y-6">
     {{-- Header --}}
-    <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0 flex-1">
             <flux:heading size="xl">{{ ucfirst($module) }}</flux:heading>
             <flux:subheading>
@@ -11,7 +11,7 @@
                 ?->can($permissionPrefix . '.create'))
             <div class="flex min-w-0 flex-wrap items-center justify-end gap-2">
                 <flux:button href="{{ route('admin.' . $route . '.create') }}" wire:navigate variant="primary"
-                    icon="plus" class="max-w-full">
+                    icon="plus" class="w-full sm:w-auto">
                     {{ __('Add New ' . ucfirst(\Str::singular($module))) }}
                 </flux:button>
             </div>
@@ -36,9 +36,10 @@
     </div>
 
     {{-- Table --}}
-    <div class="hidden min-w-0 lg:block" wire:loading.class="opacity-50 pointer-events-none">
+    <div class="min-w-0" wire:loading.class="opacity-50 pointer-events-none">
         <flux:card class="min-w-0 overflow-hidden p-0">
-            <table class="w-full text-sm">
+            <div class="min-w-0 overflow-x-auto">
+            <table class="w-full min-w-[64rem] text-sm">
                 <thead>
                     <tr class="border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800">
                         <th class="px-4 py-3 text-start">
@@ -93,7 +94,7 @@
                                 @endif
                             </button>
                         </th>
-                        <th class="px-4 py-3 text-end font-medium text-zinc-500 dark:text-zinc-400">{{ __('Actions') }}
+                        <th class="px-4 py-3 text-end font-medium text-zinc-500 dark:text-zinc-400 w-40 whitespace-nowrap">{{ __('Actions') }}
                         </th>
                     </tr>
                 </thead>
@@ -139,10 +140,11 @@
                                     @if ($user->avatar)
                                         <img src="{{ Storage::disk('public')->url($user->avatar) }}"
                                             alt="{{ $user->name }}"
-                                            class="size-9 rounded-full object-cover shadow-sm shrink-0" />
+                                            class="size-12 rounded-lg object-contain bg-gray-100 dark:bg-gray-800 shrink-0"
+                                            loading="lazy" />
                                     @else
                                         <div
-                                            class="size-9 rounded-full {{ $avatarColor }} flex items-center justify-center text-xs font-bold text-white shadow-sm shrink-0">
+                                            class="size-12 rounded-lg {{ $avatarColor }} flex items-center justify-center text-sm font-bold text-white shrink-0">
                                             {{ $letter }}
                                         </div>
                                     @endif
@@ -201,35 +203,38 @@
                             </td>
 
                             <td class="px-4 py-3">
-                                <div class="flex flex-wrap items-center justify-end gap-3">
-                                    @php
-                                        $auth = auth('admin')->user();
-                                        $canEdit =
-                                            $auth->can($permissionPrefix . '.edit') &&
-                                            ($auth->hasRole('super-admin') || !$user->hasRole('super-admin'));
-                                        $canDelete =
-                                            $auth->can($permissionPrefix . '.delete') &&
-                                            !$user->hasRole('super-admin') &&
-                                            $auth->id !== $user->id;
-                                    @endphp
 
+                                @php
+                                    $auth = auth('admin')->user();
+                                    $canEdit =
+                                        $auth->can($permissionPrefix . '.edit') &&
+                                        ($auth->hasRole('super-admin') || !$user->hasRole('super-admin'));
+                                    $canDelete =
+                                        $auth->can($permissionPrefix . '.delete') &&
+                                        !$user->hasRole('super-admin') &&
+                                        $auth->id !== $user->id;
+                                @endphp
+                                <div
+                                    class="flex flex-wrap items-center justify-end gap-2">
                                     @if ($canEdit)
                                         <a href="{{ route('admin.' . $route . '.edit', $user) }}" wire:navigate
-                                            class="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                            class="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 whitespace-nowrap shrink-0">
                                             {{ __('Edit') }}
                                         </a>
                                     @endif
 
                                     @if ($canDelete)
                                         <button type="button" wire:click="confirmDelete({{ $user->id }})"
-                                            class="inline-flex items-center justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+                                            class="inline-flex items-center justify-center rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 whitespace-nowrap shrink-0">
                                             {{ __('Delete') }}
                                         </button>
                                     @endif
 
                                     @if ($auth->id === $user->id)
                                         <span
-                                            class="badge badge-light-info fw-bold px-3 py-2">{{ __('You') }}</span>
+                                            class="rounded-md bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-200">
+                                            {{ __('You') }}
+                                        </span>
                                     @endif
                                 </div>
                             </td>
@@ -244,92 +249,10 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
         </flux:card>
     </div>
 
-    <div class="space-y-3 lg:hidden" wire:loading.class="opacity-50 pointer-events-none">
-        @forelse ($row as $user)
-            @php
-                $auth = auth('admin')->user();
-                $canEdit =
-                    $auth->can($permissionPrefix . '.edit') &&
-                    ($auth->hasRole('super-admin') || !$user->hasRole('super-admin'));
-                $canDelete =
-                    $auth->can($permissionPrefix . '.delete') &&
-                    !$user->hasRole('super-admin') &&
-                    $auth->id !== $user->id;
-            @endphp
-
-            <flux:card wire:key="user-card-{{ $user->id }}" class="min-w-0 space-y-3">
-                <div class="min-w-0 border-b border-zinc-200 pb-3 dark:border-zinc-700">
-                    <div class="break-words font-medium text-zinc-800 dark:text-zinc-100">{{ $user->name }}</div>
-                    @if ($user->mobile)
-                        <div class="break-words text-sm text-zinc-500 dark:text-zinc-400">{{ $user->mobile }}</div>
-                    @endif
-                    <div class="break-all text-sm text-zinc-500 dark:text-zinc-400">{{ $user->email }}</div>
-                </div>
-
-                <div class="flex min-w-0 items-start justify-between gap-3 text-sm">
-                    <span class="shrink-0 text-zinc-500 dark:text-zinc-400">{{ __('Status') }}</span>
-                    @if ($user->is_active)
-                        <flux:badge color="green" size="sm">{{ __('Active') }}</flux:badge>
-                    @else
-                        <flux:badge color="red" size="sm">{{ __('Inactive') }}</flux:badge>
-                    @endif
-                </div>
-
-                <div class="flex min-w-0 items-start justify-between gap-3 text-sm">
-                    <span class="shrink-0 text-zinc-500 dark:text-zinc-400">{{ __('Roles') }}</span>
-                    <div class="flex min-w-0 flex-wrap justify-end gap-1">
-                        @forelse ($user->roles as $role)
-                            <flux:badge color="blue" size="sm"
-                                class="max-w-full whitespace-normal break-words">
-                                {{ $role->name }}
-                            </flux:badge>
-                        @empty
-                            <flux:badge color="zinc" size="sm">{{ __('No Roles') }}</flux:badge>
-                        @endforelse
-                    </div>
-                </div>
-
-                <div class="flex min-w-0 items-start justify-between gap-3 text-sm">
-                    <span class="shrink-0 text-zinc-500 dark:text-zinc-400">{{ __('Created at') }}</span>
-                    <span class="min-w-0 break-words text-end text-zinc-500 dark:text-zinc-400">
-                        {{ $user->created_at->diffForHumans() }}<br>
-                        {{ $user->created_at->format('d M, Y - h:i A') }}
-                    </span>
-                </div>
-
-                <div
-                    class="flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
-                    @if ($canEdit)
-                        <a href="{{ route('admin.' . $route . '.edit', $user) }}" wire:navigate
-                            class="font-medium text-primary-600 hover:underline dark:text-primary-400">
-                            {{ __('Update') }}
-                        </a>
-                    @endif
-
-                    @if ($canDelete)
-                        <button type="button" wire:click="confirmDelete({{ $user->id }})"
-                            class="font-medium text-red-600 hover:underline dark:text-red-400">
-                            {{ __('Delete') }}
-                        </button>
-                    @endif
-
-                    @if ($auth->id === $user->id)
-                        <span
-                            class="rounded-md bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-200">
-                            {{ __('You') }}
-                        </span>
-                    @endif
-                </div>
-            </flux:card>
-        @empty
-            <flux:card class="py-12 text-center text-zinc-400">
-                {{ $search ? __('No ' . $module . ' found.') : __('No ' . $module . ' yet.') }}
-            </flux:card>
-        @endforelse
-    </div>
 
     {{-- Pagination --}}
     <div>{{ $row->links() }}</div>

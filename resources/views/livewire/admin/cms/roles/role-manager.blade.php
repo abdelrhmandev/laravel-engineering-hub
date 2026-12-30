@@ -27,93 +27,60 @@
                 </div>
             </flux:card>
 
-            <flux:card class="min-w-0">
+            <flux:card class="min-w-0 border border-zinc-200 dark:border-zinc-700">
                 <flux:heading size="md" class="mb-4">Existing Roles ({{ $roles->total() }})</flux:heading>
 
-                <div class="hidden min-w-0 lg:block">
-                    <flux:table>
-                        <flux:table.columns class="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
-                            <flux:table.column class="font-semibold text-zinc-700 dark:text-zinc-200">Role</flux:table.column>
-                            <flux:table.column align="end" class="font-semibold text-zinc-700 dark:text-zinc-200">Actions</flux:table.column>
-                        </flux:table.columns>
+                <flux:table class="w-full table-fixed">
+                    <flux:table.columns
+                        class="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
+                        <flux:table.column class="min-w-0 font-semibold text-zinc-700 dark:text-zinc-200">Role
+                        </flux:table.column>
+                        <flux:table.column align="end"
+                            class="w-28 whitespace-nowrap font-semibold text-zinc-700 dark:text-zinc-200">
+                            Actions</flux:table.column>
+                    </flux:table.columns>
 
-                        <flux:table.rows>
-                            @forelse ($roles as $role)
-                                <flux:table.row :key="$role->id" :class="$selectedRoleId === $role->id ? '!bg-zinc-100 dark:!bg-zinc-800' : ''">
-                                    <flux:table.cell variant="strong" class="max-w-0 whitespace-normal break-words">
-                                        {{ Str::title(str_replace('-', ' ', $role->name)) }}
-                                    </flux:table.cell>
-                                    <flux:table.cell align="end">
-                                        <div class="flex flex-wrap items-center justify-end gap-3">
-                                            @if ($role->name === 'super-admin')
-                                                <flux:badge color="zinc" icon="lock-closed">Locked</flux:badge>
-                                            @else
-                                                @if (auth('admin')->user()?->can('roles.edit'))
-                                                    <button type="button" wire:click="editRole({{ $role->id }})"
-                                                        class="font-medium text-primary-600 hover:underline dark:text-primary-400">
-                                                        Update
-                                                    </button>
-                                                @endif
-
-                                                @if (auth('admin')->user()?->can('roles.delete'))
-                                                    <button type="button" wire:click="confirmDelete({{ $role->id }})"
-                                                        class="font-medium text-red-600 hover:underline dark:text-red-400">
-                                                        Delete
-                                                    </button>
-                                                @endif
+                    <flux:table.rows class="divide-y divide-zinc-100 dark:divide-zinc-700">
+                        @forelse ($roles as $role)
+                            <flux:table.row :key="$role->id"
+                                :class="$selectedRoleId === $role->id
+                                    ? '!bg-zinc-100 hover:!bg-zinc-100 dark:!bg-zinc-800 dark:hover:!bg-zinc-800'
+                                    : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50'">
+                                <flux:table.cell variant="strong" class="min-w-0 whitespace-normal break-words">
+                                    {{ Str::title(str_replace('-', ' ', $role->name)) }}
+                                </flux:table.cell>
+                                <flux:table.cell align="end" class="min-w-0">
+                                    <div class="flex min-w-0 flex-wrap items-center justify-end gap-2">
+                                        @if ($role->name === 'super-admin')
+                                            <flux:badge color="zinc" icon="lock-closed">Locked</flux:badge>
+                                        @else
+                                            @if (auth('admin')->user()?->can('roles.edit'))
+                                                <button type="button" wire:click="editRole({{ $role->id }})"
+                                                    class="inline-flex items-center justify-center rounded-md bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 whitespace-nowrap">
+                                                    Edit
+                                                </button>
                                             @endif
-                                        </div>
-                                    </flux:table.cell>
-                                </flux:table.row>
-                            @empty
-                                <flux:table.row>
-                                    <flux:table.cell colspan="2" class="py-8 text-center text-zinc-500">
-                                        No roles have been created yet.
-                                    </flux:table.cell>
-                                </flux:table.row>
-                            @endforelse
-                        </flux:table.rows>
-                    </flux:table>
-                </div>
 
-                <div class="space-y-3 lg:hidden">
-                    @forelse ($roles as $role)
-                        <div wire:key="role-card-{{ $role->id }}"
-                            @class([
-                                'min-w-0 rounded-lg border p-3',
-                                'border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-950/30' => $selectedRoleId === $role->id,
-                                'border-zinc-200 dark:border-zinc-700' => $selectedRoleId !== $role->id,
-                            ])>
-                            <div class="break-words font-medium text-zinc-800 dark:text-zinc-100">
-                                {{ Str::title(str_replace('-', ' ', $role->name)) }}
-                            </div>
-
-                            <div class="mt-3 flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
-                                @if ($role->name === 'super-admin')
-                                    <flux:badge color="zinc" icon="lock-closed">Locked</flux:badge>
-                                @else
-                                    @if (auth('admin')->user()?->can('roles.edit'))
-                                        <button type="button" wire:click="editRole({{ $role->id }})"
-                                            class="font-medium text-primary-600 hover:underline dark:text-primary-400">
-                                            Update
-                                        </button>
-                                    @endif
-
-                                    @if (auth('admin')->user()?->can('roles.delete'))
-                                        <button type="button" wire:click="confirmDelete({{ $role->id }})"
-                                            class="font-medium text-red-600 hover:underline dark:text-red-400">
-                                            Delete
-                                        </button>
-                                    @endif
-                                @endif
-                            </div>
-                        </div>
-                    @empty
-                        <div class="rounded-lg border border-dashed border-zinc-300 p-6 text-center text-zinc-500 dark:border-zinc-700">
-                            No roles have been created yet.
-                        </div>
-                    @endforelse
-                </div>
+                                            @if (auth('admin')->user()?->can('roles.delete'))
+                                                <button type="button"
+                                                    wire:click="confirmDelete({{ $role->id }})"
+                                                    class="inline-flex items-center justify-center rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 whitespace-nowrap">
+                                                    Delete
+                                                </button>
+                                            @endif
+                                        @endif
+                                    </div>
+                                </flux:table.cell>
+                            </flux:table.row>
+                        @empty
+                            <flux:table.row>
+                                <flux:table.cell colspan="2" class="py-12 text-center text-zinc-500">
+                                    No roles have been created yet.
+                                </flux:table.cell>
+                            </flux:table.row>
+                        @endforelse
+                    </flux:table.rows>
+                </flux:table>
 
                 @if ($roles->hasPages())
                     <div class="mt-4">{{ $roles->links() }}</div>
@@ -121,7 +88,8 @@
             </flux:card>
 
             <flux:modal name="confirm-delete-role" title="Are you sure?">
-                <p>You are about to delete <strong>{{ $roleNameBeingDeleted }}</strong>. This action cannot be undone.</p>
+                <p>You are about to delete <strong>{{ $roleNameBeingDeleted }}</strong>. This action cannot be undone.
+                </p>
                 <div class="mt-4 flex flex-wrap justify-end gap-2">
                     <flux:button variant="ghost" x-on:click="$flux.modal('confirm-delete-role').close()">
                         Cancel

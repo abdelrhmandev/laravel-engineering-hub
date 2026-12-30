@@ -1,5 +1,5 @@
 <div class="space-y-6">
-    <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 
         <div class="min-w-0 flex-1">
             <flux:heading size="xl">{{ __('Contacts') }}</flux:heading>
@@ -13,9 +13,10 @@
         $canDelete = $auth->can('contacts.delete');
     @endphp
 
-    <div class="hidden min-w-0 xl:block" wire:loading.class="opacity-50 pointer-events-none">
+    <div class="min-w-0" wire:loading.class="opacity-50 pointer-events-none">
     <flux:card class="min-w-0 overflow-hidden p-0">
-        <table class="w-full table-fixed text-sm">
+        <div class="min-w-0 overflow-x-auto">
+        <table class="w-full min-w-[72rem] table-fixed text-sm">
             <thead>
                 <tr class="border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800">
                     <th class="px-4 py-3 text-start">
@@ -37,7 +38,7 @@
                     <th class="px-4 py-3 text-start">
                         {{ __('Created at') }}
                     </th>
-                    <th class="px-4 py-3 text-end font-medium text-zinc-500 dark:text-zinc-400">{{ __('Actions') }}
+                    <th class="px-4 py-3 text-end font-medium text-zinc-500 dark:text-zinc-400 w-40 whitespace-nowrap">{{ __('Actions') }}
                     </th>
                 </tr>
             </thead>
@@ -106,11 +107,11 @@
 
 
                         <td class="px-4 py-3">
-                            <div class="flex flex-wrap items-center justify-end gap-3">
+                            <div class="flex flex-wrap items-center justify-end gap-2">
 
                                 @if ($canDelete)
                                     <button type="button" wire:click="confirmDelete({{ $contact->id }})"
-                                        class="font-medium text-red-600 hover:underline dark:text-red-400">{{ __('Delete') }}</button>
+                                        class="inline-flex items-center justify-center rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 whitespace-nowrap shrink-0">{{ __('Delete') }}</button>
                                 @endif
 
                             </div>
@@ -126,73 +127,10 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
     </flux:card>
     </div>
 
-    <div class="space-y-3 xl:hidden" wire:loading.class="opacity-50 pointer-events-none">
-        @forelse ($contacts as $contact)
-            <flux:card wire:key="contact-card-{{ $contact->id }}" class="min-w-0 space-y-3">
-                <div class="break-words border-b border-zinc-200 pb-3 font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-200">
-                    {{ __('Name') }}: {{ $contact->name ?? '' }}
-                </div>
-
-                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Email') }}</span>
-                    <span class="min-w-0 break-all text-end text-zinc-700 dark:text-zinc-200">
-                        {{ $contact->email ?? '' }}
-                    </span>
-                </div>
-
-                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Phone') }}</span>
-                    <span class="min-w-0 break-all text-end text-zinc-700 dark:text-zinc-200">
-                        {{ $contact->phone ?? '' }}
-                    </span>
-                </div>
-
-                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Subject') }}</span>
-                    <span class="min-w-0 break-words text-end text-zinc-700 dark:text-zinc-200">
-                        {{ $contact->subject ?? '' }}
-                    </span>
-                </div>
-
-                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Message') }}</span>
-                    <div class="min-w-0 text-end text-zinc-600 dark:text-zinc-300">
-                        @if (strlen($contact->message) > 80)
-                            <span class="break-words">{{ Str::limit($contact->message, 60) }}</span>
-                            <flux:button wire:click="viewMessage({{ $contact->id }})" size="sm" variant="ghost"
-                                class="ms-1 shrink-0">
-                                <flux:icon name="eye" class="size-4" />
-                            </flux:button>
-                        @else
-                            <span class="break-words">{{ $contact->message }}</span>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Created at') }}</span>
-                    <span class="min-w-0 break-words text-end text-zinc-500 dark:text-zinc-400">
-                        {{ $contact->created_at->diffForHumans() }}<br>
-                        {{ $contact->created_at->format('d M, Y - h:i A') }}
-                    </span>
-                </div>
-
-                @if ($canDelete)
-                    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
-                        <button type="button" wire:click="confirmDelete({{ $contact->id }})"
-                            class="font-medium text-red-600 hover:underline dark:text-red-400">{{ __('Delete') }}</button>
-                    </div>
-                @endif
-            </flux:card>
-        @empty
-            <flux:card class="py-12 text-center text-zinc-400">
-                No Contacts Added Yet.
-            </flux:card>
-        @endforelse
-    </div>
 
     {{-- Pagination --}}
     <div>{{ $contacts->links() }}</div>

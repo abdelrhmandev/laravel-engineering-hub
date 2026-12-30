@@ -8,6 +8,8 @@ use App\Services\Users\UserService;
 use App\Traits\AuthorizesActions;
 use App\Traits\Upload;
 use Flux\Flux;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -20,9 +22,11 @@ class UserForm extends Component
 {
     use AuthorizesActions, Upload, WithFileUploads;
 
-    public array $permittedActions = ['create', 'edit'];
+    public array $permittedActions = ['create', 'edit', 'edit-password', 'delete'];
 
     public User $user;
+
+    public bool $removeImagePending = false;
 
     public ?string $UploadDir = 'users/avatars';
 
@@ -70,15 +74,18 @@ class UserForm extends Component
     {
         $this->validateOnly('avatar');
     }
-
-    public function generatePassword()
+    public function generatePassword(): void
     {
         $randomPassword = Str::random(12);
 
         $this->password = $randomPassword;
-        Flux::toast(variant: 'success', heading: 'Success!', text: 'Password Generated : ' . $randomPassword);
-    }
 
+        Flux::toast(
+            variant: 'success',
+            heading: 'Success!',
+            text: 'Password Generated : ' . $randomPassword
+        );
+    }
     // //////////////////
 
     public function save(UserService $service)
@@ -100,6 +107,7 @@ class UserForm extends Component
             avatar: $this->avatar,
             existingAvatar: $this->existingAvatar,
             uploadDir: $this->UploadDir,
+            removeAvatar: $this->removeImagePending,
         );
 
         if ($avatarPath) {
@@ -157,42 +165,82 @@ class UserForm extends Component
         Flux::modal('confirm-delete')->show();
     }
 
-    public function delete(): void
+    public function removeImage(UserService $service): void
     {
+        if (! $this->Id || empty($this->existingAvatar)) {
+            return;
+        }
 
+        $this->authorizeAction('edit');
+
+        $service->removeAvatar($this->Id);
+
+        $this->existingAvatar = null;
+        $this->avatar = null;
+
+        Flux::modal('confirm-remove-image-avatar')->close();
+
+        Flux::toast(
+            variant: 'success',
+            heading: 'Success!',
+            text: 'Avatar removed successfully'
+        );
+    }
+
+    public function delete(UserService $service): void
+    {
         $this->authorizeAction('delete');
+
         if (! $this->deletingId) {
             return;
         }
 
-        $user = User::find($this->deletingId);
+        try {
+            $deleted = $service->delete($this->deletingId);
+        } catch (ModelNotFoundException) {
+            $this->deletingId = null;
 
-        if (! $user) {
+            return;
+        } catch (AuthorizationException $exception) {
+            Flux::toast(
+                variant: 'danger',
+                heading: 'Error!',
+                text: $exception->getMessage()
+            );
+
             $this->deletingId = null;
 
             return;
         }
 
-        if ($user->id === auth('admin')->id()) {
-            Flux::toast(variant: 'danger', heading: 'Error!', text: 'You cannot delete your own account.');
+        if (! $deleted) {
+            Flux::toast(
+                variant: 'danger',
+                heading: 'Error!',
+                text: 'User could not be deleted.'
+            );
+
             $this->deletingId = null;
 
             return;
         }
-
-        if ($user && $user->avatar) {
-            $this->deleteFile($user->avatar);
-        }
-
-        $user->delete();
 
         Cache::forget('admin_dashboard_data');
 
-        Flux::toast(variant: 'success', heading: 'Success!', text: ucfirst(Str::singular($this->module)) . ' deleted successfully.');
-        Flux::modal('confirm-delete')->close();
-        $this->redirect(route('admin.' . $this->route . '.index'), navigate: true);
-
         $this->deletingId = null;
+
+        Flux::toast(
+            variant: 'success',
+            heading: 'Success!',
+            text: ucfirst(Str::singular($this->module)) . ' deleted successfully.'
+        );
+
+        Flux::modal('confirm-delete')->close();
+
+        $this->redirect(
+            route('admin.' . $this->route . '.index'),
+            navigate: true
+        );
     }
 
     public function rendering($view, $data): void

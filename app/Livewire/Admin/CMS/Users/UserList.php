@@ -3,8 +3,11 @@
 namespace App\Livewire\Admin\CMS\Users;
 
 use App\Models\User;
+use App\Services\Users\UserService;
 use App\Traits\AuthorizesActions;
 use Flux\Flux;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -59,7 +62,7 @@ class UserList extends Component
         Flux::modal('confirm-delete')->show();
     }
 
-    public function delete(): void
+    public function delete(UserService $service): void
     {
         if (! $this->deletingId) {
             return;
@@ -67,26 +70,44 @@ class UserList extends Component
 
         $this->authorizeAction('delete');
 
-        $user = User::find($this->deletingId);
+        try {
+            $deleted = $service->delete($this->deletingId);
+        } catch (ModelNotFoundException) {
+            $this->deletingId = null;
 
-        if (! $user) {
+            return;
+        } catch (AuthorizationException $exception) {
+            Flux::toast(
+                variant: 'danger',
+                heading: 'Error!',
+                text: $exception->getMessage()
+            );
+
             $this->deletingId = null;
 
             return;
         }
 
-        if ($user->id === auth('admin')->id()) {
-            Flux::toast(variant: 'danger', heading: 'Error!', text: 'You cannot delete your own account.');
+        if (! $deleted) {
+            Flux::toast(
+                variant: 'danger',
+                heading: 'Error!',
+                text: 'User could not be deleted.'
+            );
+
             $this->deletingId = null;
 
             return;
         }
-
-        $user->delete();
 
         Cache::forget('admin_dashboard_data');
 
-        Flux::toast(variant: 'success', heading: 'Success!', text: ucfirst(Str::singular($this->module)).' deleted successfully.');
+        Flux::toast(
+            variant: 'success',
+            heading: 'Success!',
+            text: ucfirst(Str::singular($this->module)).' deleted successfully.'
+        );
+
         Flux::modal('confirm-delete')->close();
 
         $this->deletingId = null;
@@ -104,7 +125,7 @@ class UserList extends Component
                     $q->where('name', 'like', "%{$this->search}%")->orWhere('email', 'like', "%{$this->search}%");
                 }),
             )
-            ->when($this->activeFilter !== '', fn ($q) => $q->where('is_active', (int) $this->activeFilter))
+            ->when($this->activeFilter !== '', fn ($q) => $q->where('is_active', (bool) $this->activeFilter))
             ->orderBy($this->sortBy, $this->sortDir)
             ->paginate(10);
 

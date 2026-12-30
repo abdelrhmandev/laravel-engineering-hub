@@ -68,7 +68,7 @@
             {{-- Avatar --}}
             <flux:field class="mb-6">
                 <flux:label>{{ __('Avatar') }}</flux:label>
-                <x-admin.form.image-field model="avatar" :value="$avatar" :existing-value="$existingAvatar"
+                <x-admin.form.image-field model="avatar" :value="$avatar" :allow-remove="true" :existing-value="$existingAvatar"
                     hint="PNG, JPG, WEBP (Max 2MB)" shape="rounded-full" :fallback-initials="Auth::guard('admin')->user()->initials()" />
             </flux:field>
 

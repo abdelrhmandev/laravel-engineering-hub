@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\CMS\Users\UserList;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -109,10 +110,13 @@ it('paginates the users list', function () {
 
 it('deletes a user when the admin has delete permission', function () {
     actingAsAdmin(['users.index', 'users.delete']);
+    Storage::fake('public');
 
     $user = User::factory()->create([
         'name' => 'User To Delete',
+        'avatar' => 'users/avatars/to-delete.webp',
     ]);
+    Storage::disk('public')->put($user->avatar, 'avatar');
 
     Livewire::test(UserList::class)
         ->call('confirmDelete', $user->id)
@@ -122,6 +126,7 @@ it('deletes a user when the admin has delete permission', function () {
     $this->assertDatabaseMissing('users', [
         'id' => $user->id,
     ]);
+    Storage::disk('public')->assertMissing($user->avatar);
 });
 
 it('does not delete the currently authenticated admin', function () {
@@ -134,4 +139,14 @@ it('does not delete the currently authenticated admin', function () {
     $this->assertDatabaseHas('users', [
         'id' => $admin->id,
     ]);
+});
+
+it('clears a stale delete request when the user no longer exists', function () {
+    actingAsAdmin(['users.index', 'users.delete']);
+
+    Livewire::test(UserList::class)
+        ->set('deletingId', 999999)
+        ->call('delete')
+        ->assertHasNoErrors()
+        ->assertSet('deletingId', null);
 });

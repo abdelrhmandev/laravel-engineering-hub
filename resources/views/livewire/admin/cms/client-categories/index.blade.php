@@ -1,8 +1,8 @@
 <div class="space-y-6">
 
     {{-- Header --}}
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div class="w-full min-w-0 lg:flex-1">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0 flex-1">
             <flux:heading size="xl">{{ ucfirst($module) }}</flux:heading>
             <flux:subheading>
                 {{ __('Manage system :module', ['module' => Str::lower($module)]) }} ({{ $row->total() }})
@@ -10,7 +10,7 @@
         </div>
         @if (auth('admin')->user()
                 ?->can($permissionPrefix . '.create'))
-            <flux:button href="{{ route('admin.' . $route . '.create') }}" wire:navigate variant="primary" icon="plus" class="w-full max-w-full lg:w-auto">
+            <flux:button href="{{ route('admin.' . $route . '.create') }}" wire:navigate variant="primary" icon="plus" class="w-full sm:w-auto">
                 {{ __('Add New ' . ucfirst(\Str::singular($module))) }}
             </flux:button>
         @endif
@@ -42,9 +42,10 @@
 
 
     {{-- Table --}}
-    <div class="hidden min-w-0 xl:block" wire:loading.class="opacity-50 pointer-events-none">
+    <div class="min-w-0" wire:loading.class="opacity-50 pointer-events-none">
     <flux:card class="min-w-0 overflow-hidden p-0">
-        <table class="w-full table-fixed text-sm">
+        <div class="min-w-0 overflow-x-auto">
+        <table class="w-full min-w-[56rem] table-fixed text-sm">
             <thead>
                 <tr class="border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800">
                     <th class="px-4 py-3 text-start font-medium text-zinc-500 dark:text-zinc-400">
@@ -95,7 +96,7 @@
 
 
 
-                    <th class="px-4 py-3 text-end font-medium text-zinc-500 dark:text-zinc-400">{{ __('Actions') }}
+                    <th class="px-4 py-3 text-end font-medium text-zinc-500 dark:text-zinc-400 w-40 whitespace-nowrap">{{ __('Actions') }}
                     </th>
                 </tr>
             </thead>
@@ -169,17 +170,17 @@
 
 
                         <td class="px-4 py-3">
-                            <div class="flex flex-wrap items-center justify-end gap-3">
+                            <div class="flex flex-wrap items-center justify-end gap-2">
 
 
                                 @if ($canEdit)
                                     <a href="{{ route('admin.' . $route . '.edit', $clientCategory) }}" wire:navigate
-                                        class="font-medium text-zinc-700 hover:underline dark:text-zinc-300">{{ __('Edit') }}</a>
+                                        class="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 whitespace-nowrap shrink-0">{{ __('Edit') }}</a>
                                 @endif
 
                                 @if ($canDelete)
                                     <button type="button" wire:click="confirmDelete({{ $clientCategory->id }})"
-                                        class="font-medium text-red-600 hover:underline dark:text-red-400">{{ __('Delete') }}</button>
+                                        class="inline-flex items-center justify-center rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 whitespace-nowrap shrink-0">{{ __('Delete') }}</button>
                                 @endif
 
 
@@ -196,70 +197,10 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
     </flux:card>
     </div>
 
-    <div class="space-y-3 xl:hidden" wire:loading.class="opacity-50 pointer-events-none">
-        <div class="flex flex-wrap justify-end gap-2">
-            <button type="button" wire:click="sort('created_at')"
-                class="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                {{ __('Created at') }}
-                @if ($sortBy === 'created_at')
-                    <flux:icon name="{{ $sortDir === 'asc' ? 'chevron-up' : 'chevron-down' }}" class="size-4" />
-                @else
-                    <flux:icon name="chevrons-up-down" class="size-4 opacity-40" />
-                @endif
-            </button>
-        </div>
-
-        @forelse ($row as $clientCategory)
-            <flux:card wire:key="client-category-card-{{ $clientCategory->id }}" class="min-w-0 space-y-3">
-                <div class="break-words border-b border-zinc-200 pb-3 font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-200">
-                    {{ $clientCategory->translate->title ?? '' }}
-                </div>
-
-                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Slug') }}</span>
-                    <span class="min-w-0 break-all text-end text-zinc-500 dark:text-zinc-400">
-                        {{ $clientCategory->translate->slug ?? '' }}
-                    </span>
-                </div>
-
-                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Clients') }}</span>
-                    <span class="min-w-0 break-words text-end text-zinc-500 dark:text-zinc-400">
-                        {{ $clientCategory->clients_count ?? 0 }}
-                    </span>
-                </div>
-
-                <div class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm">
-                    <span class="text-zinc-500 dark:text-zinc-400">{{ __('Created at') }}</span>
-                    <span class="min-w-0 break-words text-end text-zinc-500 dark:text-zinc-400">
-                        {{ $clientCategory->created_at->diffForHumans() }}<br>
-                        {{ $clientCategory->created_at->format('d M, Y - h:i A') }}
-                    </span>
-                </div>
-
-                @if ($canEdit || $canDelete)
-                    <div class="flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
-                        @if ($canEdit)
-                            <a href="{{ route('admin.' . $route . '.edit', $clientCategory) }}" wire:navigate
-                                class="font-medium text-zinc-700 hover:underline dark:text-zinc-300">{{ __('Edit') }}</a>
-                        @endif
-
-                        @if ($canDelete)
-                            <button type="button" wire:click="confirmDelete({{ $clientCategory->id }})"
-                                class="font-medium text-red-600 hover:underline dark:text-red-400">{{ __('Delete') }}</button>
-                        @endif
-                    </div>
-                @endif
-            </flux:card>
-        @empty
-            <flux:card class="py-12 text-center text-zinc-400">
-                {{ $search ? __('No ' . $module . ' found.') : __('No ' . $module . ' yet.') }}
-            </flux:card>
-        @endforelse
-    </div>
 
     {{-- Pagination --}}
     <div>{{ $row->links() }}</div>

@@ -1,7 +1,7 @@
 <div class="space-y-6 min-w-0">
 
     {{-- Header --}}
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
             <flux:heading size="xl">{{ ucfirst($module) }}</flux:heading>
             <flux:subheading>
@@ -64,9 +64,10 @@
     @endphp
 
     {{-- Desktop Table --}}
-    <div class="hidden lg:block">
+    <div class="min-w-0">
         <flux:card class="p-0 overflow-hidden" wire:loading.class="opacity-50 pointer-events-none">
-            <table class="w-full text-sm">
+        <div class="min-w-0 overflow-x-auto">
+            <table class="w-full min-w-[64rem] text-sm">
                 <thead>
                     <tr class="border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800">
                         <th class="px-4 py-3 text-start font-medium text-zinc-500 dark:text-zinc-400">
@@ -94,7 +95,7 @@
                                 @endif
                             </button>
                         </th>
-                        <th class="px-4 py-3 text-end font-medium text-zinc-500 dark:text-zinc-400">
+                        <th class="px-4 py-3 text-end font-medium text-zinc-500 dark:text-zinc-400 w-40 whitespace-nowrap">
                             {{ __('Actions') }}
                         </th>
                     </tr>
@@ -181,14 +182,14 @@
                                     @else
                                         @if ($canEdit)
                                             <a href="{{ route('admin.' . $route . '.edit', $page) }}" wire:navigate
-                                                class="text-sm font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
+                                                class="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 whitespace-nowrap shrink-0">
                                                 {{ __('Edit') }}
                                             </a>
                                         @endif
 
                                         @if ($canDelete)
                                             <button type="button" wire:click="confirmDelete({{ $page->id }})"
-                                                class="text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">
+                                                class="inline-flex items-center justify-center rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 whitespace-nowrap shrink-0">
                                                 {{ __('Delete') }}
                                             </button>
                                         @endif
@@ -205,121 +206,11 @@
                     @endforelse
                 </tbody>
             </table>
-        </flux:card>
+        </div>
+    </flux:card>
     </div>
 
     {{-- Mobile and Tablet Cards --}}
-    <div class="grid grid-cols-1 gap-4 lg:hidden" wire:loading.class="opacity-50 pointer-events-none">
-        @forelse ($row as $page)
-            <flux:card wire:key="page-mobile-{{ $page->id }}" class="min-w-0 space-y-4">
-                {{-- Card Header --}}
-                <div class="flex items-start gap-3 min-w-0">
-                    @if ($page->image)
-                        <img src="{{ asset('storage/' . $page->image) }}" alt="{{ $page->name }}"
-                            class="size-12 rounded-lg object-cover shrink-0" />
-                    @endif
-
-                    <div class="flex-1 min-w-0">
-                        <div class="font-semibold text-zinc-900 dark:text-white break-words">
-                            {{ $page->translate->title }}
-                        </div>
-
-                        <div class="mt-1 text-sm text-zinc-500 dark:text-zinc-400 break-words">
-                            {{ $page->translate->sub_title ?? __('N/A') }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    @if ($page->is_active)
-                        <flux:badge color="green" size="sm" icon="check-circle">
-                            {{ __('Active') }}
-                        </flux:badge>
-                    @else
-                        <flux:badge color="red" size="sm" icon="x-circle">
-                            {{ __('Inactive') }}
-                        </flux:badge>
-                    @endif
-                </div>
-
-                <div class="grid grid-cols-1 gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-700 sm:grid-cols-2">
-                    {{-- Show In Home --}}
-                    <div class="min-w-0">
-                        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                            {{ __('Show In Home') }}
-                        </div>
-
-                        <div class="mt-2">
-                            @if ($page->id != 1)
-                                <div class="flex items-center gap-2">
-                                    <flux:switch wire:click="toggleisHomePage({{ $page->id }})"
-                                        :checked="$page->show_in_home" />
-                                    <span
-                                        class="text-sm {{ $page->show_in_home ? 'text-green-600' : 'text-zinc-500' }}">
-                                        {{ $page->show_in_home ? 'Yes' : 'No' }}
-                                    </span>
-                                </div>
-                            @else
-                                <span class="text-sm text-zinc-400">{{ __('N/A') }}</span>
-                            @endif
-                        </div>
-                    </div>
-
-                    {{-- Created At --}}
-                    <div class="min-w-0">
-                        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                            {{ __('Created at') }}
-                        </div>
-                        <div class="mt-1 text-sm font-medium text-zinc-800 dark:text-zinc-100">
-                            {{ $page->created_at->diffForHumans() }}
-                        </div>
-                        <div class="text-xs text-zinc-400">
-                            {{ $page->created_at->format('d M, Y - h:i A') }}
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Actions --}}
-                @if (($statusFilter === 'trash' && $canDelete) || ($statusFilter !== 'trash' && ($canEdit || $canDelete)))
-                    <div
-                        class="flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
-                        @if ($statusFilter === 'trash')
-                            @if ($canDelete)
-                                <flux:button wire:click="restore({{ $page->id }})" size="sm"
-                                    variant="ghost" icon="arrow-uturn-left" class="text-green-600">
-                                    {{ __('Restore') }}
-                                </flux:button>
-
-                                <flux:button wire:click="forceDelete({{ $page->id }})"
-                                    wire:confirm="{{ __('Delete permanently? This cannot be undone.') }}"
-                                    size="sm" variant="ghost" icon="trash" class="text-red-500">
-                                    {{ __('Delete Permanently') }}
-                                </flux:button>
-                            @endif
-                        @else
-                            @if ($canEdit)
-                                <a href="{{ route('admin.' . $route . '.edit', $page) }}" wire:navigate
-                                    class="text-sm font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
-                                    {{ __('Edit') }}
-                                </a>
-                            @endif
-
-                            @if ($canDelete)
-                                <button type="button" wire:click="confirmDelete({{ $page->id }})"
-                                    class="text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">
-                                    {{ __('Delete') }}
-                                </button>
-                            @endif
-                        @endif
-                    </div>
-                @endif
-            </flux:card>
-        @empty
-            <flux:card class="py-12 text-center text-zinc-400">
-                {{ $search ? __('No ' . $module . ' found.') : __('No ' . $module . ' yet.') }}
-            </flux:card>
-        @endforelse
-    </div>
 
     {{-- Pagination: unchanged in this round --}}
     <div>

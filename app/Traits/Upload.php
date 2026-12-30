@@ -2,15 +2,6 @@
 
 namespace App\Traits;
 
-
-
-
-
-
-
-
-
-
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -43,8 +34,6 @@ trait Upload
 
         $dir = $this->resolveDir($dir);
 
-        $this->deleteFile($oldFile, $disk);
-
         if ($this->isImage($file)) {
             return $this->storeWebp($file, $dir, $disk);
         }
@@ -59,8 +48,6 @@ trait Upload
         }
 
         $dir = $dir ?? $this->defaultUploadDir;
-
-        $this->deleteFile($oldFile, $disk);
 
         if ($this->isImage($file)) {
             return $this->storeWebp($file, $dir, $disk);

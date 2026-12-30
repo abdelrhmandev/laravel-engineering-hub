@@ -6,7 +6,7 @@
     <div class="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
 
         <div>
-            <flux:heading size="lg">
+            <flux:heading size="xl">
                 Menus
             </flux:heading>
 
@@ -185,17 +185,18 @@
 
                 {{-- MENU ACTIONS --}}
                 @if ($selectedMenuId)
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
 
                         <button type="button" wire:click="editMenu({{ $selectedMenuId }})"
-                            class="font-medium text-zinc-900 hover:underline dark:text-zinc-100">
+                            class="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 whitespace-nowrap">
                             Edit
                         </button>
 
 
                         <flux:modal.trigger name="delete-menu">
 
-                            <button type="button" class="font-medium text-red-600 hover:underline dark:text-red-400">
+                            <button type="button"
+                                class="inline-flex items-center justify-center rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 whitespace-nowrap">
                                 Delete
                             </button>
 
